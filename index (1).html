@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DG Academy AI WorkHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1B3A; --blue:#1E4FD8; --blue-2:#3B6BFF; --cyan:#06B6D4; --purple:#7C6CF6;
+    --bg:#F3F5FA; --card:#FFFFFF; --text:#12203F; --text-dim:#5B6B8C; --border:#E4E9F5;
+    --radius:16px; --shadow:0 6px 24px rgba(20,35,80,.06);
+  }
+  [data-theme="dark"]{
+    --navy:#060D22; --bg:#0A1230; --card:#101A3D; --text:#EAF0FF; --text-dim:#93A2CC;
+    --border:#1E2A55; --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:'Noto Sans','Noto Sans Khmer',sans-serif; background:var(--bg); color:var(--text); transition:background .25s, color .25s;}
+  [lang-mode="km"] body, [lang-mode="km"] *{ font-family:'Noto Sans Khmer','Noto Sans',sans-serif; }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+
+  #login{min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(1200px 600px at 10% 0%, rgba(59,107,255,.25), transparent 60%),
+      radial-gradient(1000px 500px at 100% 100%, rgba(6,182,212,.18), transparent 60%),
+      linear-gradient(160deg, var(--navy) 0%, #0F2354 55%, #142B63 100%);}
+  .login-card{width:380px; background:rgba(255,255,255,.06); backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.14); border-radius:20px; padding:36px 32px; color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  .brandmark{display:flex; align-items:center; gap:10px; margin-bottom:26px;}
+  .brandmark .logo{width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--blue-2),var(--cyan));
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;}
+  .brandmark .name{font-weight:700; font-size:16px;} .brandmark .sub{font-size:11px; color:#B9C6F0; margin-top:1px;}
+  .login-card h1{font-size:20px; margin:0 0 4px;} .login-card p{font-size:13px; color:#B9C6F0; margin:0 0 22px;}
+  .field{margin-bottom:14px;} .field label{display:block; font-size:12px; color:#CBD6F5; margin-bottom:6px;}
+  .field input,.field select{width:100%; padding:11px 13px; border-radius:10px; border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08); color:#fff; font-size:14px; outline:none;}
+  .field input::placeholder{color:#8C9BCB;}
+  .login-btn{width:100%; padding:12px; border:none; border-radius:10px; margin-top:6px;
+    background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff; font-weight:700; font-size:14px; box-shadow:0 10px 24px rgba(59,107,255,.4);}
+  .login-foot{display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:12px; color:#AEBBE8;}
+  .role-hint{margin-top:18px; font-size:11px; color:#8DA0DE; text-align:center;}
+
+  #app{display:none; min-height:100vh;}
+  .shell{display:grid; grid-template-columns:250px 1fr; min-height:100vh;}
+  .sidebar{background:var(--navy); color:#DCE4FF; padding:20px 14px; position:sticky; top:0; height:100vh; overflow-y:auto;}
+  .sb-brand{display:flex; align-items:center; gap:10px; padding:6px 8px 22px;}
+  .sb-brand .logo{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--blue-2),var(--cyan)); display:flex; align-items:center; justify-content:center; font-weight:800;}
+  .sb-brand .t{font-weight:700; font-size:14.5px; color:#fff;} .sb-brand .s{font-size:10.5px; color:#8FA0D6;}
+  .nav-item{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; font-size:13.5px; color:#B7C3EE; margin-bottom:2px; cursor:pointer; white-space:nowrap;}
+  .nav-item .ic{width:18px; text-align:center; font-size:14px;}
+  .nav-item:hover{background:rgba(255,255,255,.06); color:#fff;}
+  .nav-item.active{background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff; font-weight:600;}
+
+  .main{display:flex; flex-direction:column; min-width:0;}
+  .topbar{position:sticky; top:0; z-index:10; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:14px; padding:12px 22px;}
+  .topbar .search{flex:1; max-width:420px; display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; color:var(--text-dim); font-size:13px;}
+  .topbar .spacer{flex:1;}
+  .icon-btn{width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--text); position:relative;}
+  .dot{position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:#F04438; border:2px solid var(--card);}
+  .dot.count{width:auto; height:16px; min-width:16px; padding:0 4px; border-radius:8px; top:-4px; right:-4px; font-size:10px; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:center; line-height:1;}
+  .lang-toggle{display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden;}
+  .lang-toggle button{padding:8px 11px; font-size:12px; font-weight:600; background:var(--bg); color:var(--text-dim); border:none;}
+  .lang-toggle button.active{background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff;}
+  .avatar{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--purple),var(--blue-2)); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;}
+
+  .content{padding:22px 26px 60px; flex:1;}
+  .breadcrumb{font-size:12.5px; color:var(--text-dim); margin-bottom:14px;}
+  .breadcrumb b{color:var(--text);}
+  .page-title{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+  .page-title h2{margin:0; font-size:22px;} .page-title p{margin:4px 0 0; font-size:13px; color:var(--text-dim);}
+
+  .grid-cards{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);}
+  .kpi .kpi-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .kpi .ic{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff;}
+  .kpi .val{font-size:24px; font-weight:800; margin-top:12px;} .kpi .lbl{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
+  .kpi .trend{font-size:11.5px; font-weight:700; margin-top:8px;} .up{color:#12B76A;} .down{color:#F04438;}
+
+  .grid-2{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:20px;}
+  .card h3{margin:0 0 4px; font-size:15px;} .card .muted{font-size:12px; color:var(--text-dim); margin:0 0 14px;}
+  .insight{display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;}
+  .insight:last-child{border-bottom:none;} .insight .b{width:6px; height:6px; border-radius:50%; margin-top:6px; flex:none;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; color:var(--text-dim); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.03em; padding:8px 10px; border-bottom:1px solid var(--border);}
+  td{padding:11px 10px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .badge{padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; display:inline-block; border:none;}
+  select.badge{appearance:none; cursor:pointer;}
+  .b-blue{background:#E7EEFF; color:#1E4FD8;} .b-green{background:#E6F9EF; color:#12B76A;}
+  .b-red{background:#FEEBEA; color:#F04438;} .b-orange{background:#FFF3E0; color:#F79009;}
+  .b-purple{background:#F1EEFF; color:#7C6CF6;} .b-gray{background:#EEF1F7; color:#5B6B8C;}
+  [data-theme="dark"] .b-blue{background:#1a2a5c;} [data-theme="dark"] .b-green{background:#123a2a;}
+  [data-theme="dark"] .b-red{background:#3a1a1a;} [data-theme="dark"] .b-orange{background:#3a2a10;}
+  [data-theme="dark"] .b-purple{background:#241a45;} [data-theme="dark"] .b-gray{background:#1c2748;}
+
+  .toolbar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .btn{padding:9px 15px; border-radius:10px; font-size:13px; font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--text);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff; border:none;}
+  .btn-danger{background:none; border:1px solid var(--border); color:#F04438;}
+  .btn-icon{padding:6px 9px; border-radius:8px; font-size:12px;}
+  .chip{padding:7px 12px; border-radius:9px; font-size:12.5px; border:1px solid var(--border); background:var(--card); color:var(--text-dim);}
+  .chip.active{background:var(--text); color:var(--card); border-color:var(--text);}
+
+  .kanban{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .kcol{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:12px; min-height:120px;}
+  .kcol h4{font-size:12.5px; margin:2px 6px 12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.03em; display:flex; justify-content:space-between;}
+  .ktask{background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:11px; margin-bottom:10px; font-size:12.5px;}
+  .ktask .t{font-weight:600; margin-bottom:6px;}
+  .ktask .meta{display:flex; justify-content:space-between; align-items:center; color:var(--text-dim); font-size:11px; margin-bottom:8px;}
+  .ktask .kctrl{display:flex; justify-content:space-between; gap:6px;}
+  .ktask .kctrl button{flex:1; font-size:11px; padding:5px; border-radius:7px; border:1px solid var(--border); background:var(--card); color:var(--text-dim);}
+  .ktask .kctrl button:hover{color:var(--text);}
+
+  .placeholder{background:var(--card); border:1px dashed var(--border); border-radius:var(--radius); padding:60px 20px; text-align:center; color:var(--text-dim);}
+  .placeholder .ic{font-size:34px; margin-bottom:10px;}
+
+  #ai-fab{position:fixed; bottom:26px; right:26px; z-index:40; width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,var(--blue-2),var(--purple)); color:#fff; border:none; font-size:22px;
+    box-shadow:0 12px 28px rgba(59,107,255,.45); display:flex; align-items:center; justify-content:center;}
+  #ai-panel{position:fixed; bottom:96px; right:26px; width:360px; max-height:520px; background:var(--card);
+    border:1px solid var(--border); border-radius:18px; box-shadow:0 24px 60px rgba(10,20,50,.28);
+    display:none; flex-direction:column; overflow:hidden; z-index:41;}
+  #ai-panel.open{display:flex;}
+  .ai-head{padding:14px 16px; background:linear-gradient(135deg,var(--blue-2),var(--purple)); color:#fff; display:flex; align-items:flex-start; gap:10px;}
+  .ai-head > div:first-child{ flex:none; line-height:1; padding-top:2px; }
+  .ai-head > div:last-child{ min-width:0; }
+  .ai-head .t{font-weight:700; font-size:13.5px;} .ai-head .s{font-size:11px; opacity:.85;}
+  .ai-body{flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px;}
+  .msg{max-width:88%; padding:10px 12px; border-radius:12px; font-size:12.8px; line-height:1.45;}
+  .msg.ai{background:var(--bg); border:1px solid var(--border); align-self:flex-start; border-bottom-left-radius:3px;}
+  .thinking-dots{display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:var(--text-dim); animation:thinkPulse 1.2s infinite ease-in-out;}
+  .thinking-dots:nth-child(2){animation-delay:.2s;} .thinking-dots:nth-child(3){animation-delay:.4s;}
+  @keyframes thinkPulse{0%,60%,100%{opacity:.3; transform:scale(0.85);} 30%{opacity:1; transform:scale(1);}}
+  .msg.me{background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff; align-self:flex-end; border-bottom-right-radius:3px;}
+  .msg .src{margin-top:6px; font-size:10.5px; color:var(--text-dim); border-top:1px dashed var(--border); padding-top:5px;}
+  .suggest{display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 10px;}
+  .suggest span{font-size:11px; padding:6px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border); color:var(--text-dim); cursor:pointer;}
+  .ai-input{display:flex; gap:8px; padding:12px; border-top:1px solid var(--border);}
+  .ai-input input{flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.8px; background:var(--bg); color:var(--text); outline:none;}
+  .ai-input button{border:none; border-radius:10px; padding:0 14px; background:linear-gradient(135deg,var(--blue-2),var(--cyan)); color:#fff; font-weight:700;}
+
+  .modal-bg{display:none; position:fixed; inset:0; background:rgba(6,12,30,.55); z-index:60; align-items:center; justify-content:center;}
+  .modal-bg.open{display:flex;}
+  .modal{width:420px; max-width:92vw; background:var(--card); border-radius:18px; padding:22px; box-shadow:0 30px 70px rgba(0,0,0,.4); max-height:88vh; overflow-y:auto;}
+  .modal h3{margin:0 0 16px;}
+  .mfield{margin-bottom:12px;} .mfield label{display:block; font-size:12px; color:var(--text-dim); margin-bottom:5px;}
+  .mfield input,.mfield select{width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; outline:none;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--card); padding:10px 18px; border-radius:10px; font-size:13px; z-index:80; display:none; box-shadow:0 10px 26px rgba(0,0,0,.25);}
+
+  .menu-btn{display:none;}
+  .sb-overlay{display:none;}
+  @media(max-width:980px){
+    .shell{grid-template-columns:1fr;}
+    .menu-btn{display:flex;}
+    .sidebar{
+      position:fixed; left:0; top:0; height:100vh; width:250px; z-index:50;
+      transform:translateX(-104%); transition:transform .22s ease;
+    }
+    .sidebar.open{ transform:translateX(0); box-shadow:0 0 40px rgba(0,0,0,.35); }
+    .sb-overlay.open{display:block; position:fixed; inset:0; background:rgba(6,12,30,.5); z-index:49;}
+    .grid-cards{grid-template-columns:repeat(2,1fr);} .grid-2{grid-template-columns:1fr;}
+    .kanban{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="brandmark"><div class="logo">DG</div><div><div class="name">DG Academy</div><div class="sub" data-t="tag">AI WorkHub</div></div></div>
+    <h1 data-t="welcome">Welcome back</h1>
+    <p data-t="signin_sub">Sign in to your company workspace</p>
+    <div class="field"><label data-t="email">Email</label><input id="login-email" type="text" placeholder="admin@dgacademy.edu.kh"></div>
+    <div class="field"><label data-t="password">Password</label><input id="login-password" type="password" placeholder="••••••••••" onkeydown="if(event.key==='Enter') doLogin();"></div>
+    <div id="login-error" style="display:none; color:#FF8080; font-size:12px; margin:-6px 0 12px;"></div>
+    <button class="login-btn" onclick="doLogin()" data-t="signin">Sign in</button>
+    <div style="display:flex; align-items:center; gap:10px; margin:16px 0;">
+      <div style="flex:1; height:1px; background:rgba(255,255,255,.14);"></div>
+      <span style="font-size:11px; color:#8DA0DE;" data-t="or_divider">or</span>
+      <div style="flex:1; height:1px; background:rgba(255,255,255,.14);"></div>
+    </div>
+    <div id="google-btn-container" style="display:flex; justify-content:center;"></div>
+    <button id="google-btn-fallback" onclick="googleNotConfigured()" style="width:100%; padding:11px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#fff; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.5 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.5 6 29.6 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.4C29.6 35.4 26.9 36 24 36c-5.3 0-9.7-3.1-11.3-7.9l-6.6 5.1C9.6 39.6 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.8l6.6 5.4C41.5 36.5 44 30.9 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      <span data-t="google_signin">Sign in with Google</span>
+    </button>
+    <div class="login-foot">
+      <span data-t="forgot">Forgot password?</span>
+      <span style="display:flex;gap:6px;align-items:center;">
+        <button onclick="setLang('en')" style="background:none;border:none;color:#B9C6F0;font-size:12px;">EN</button>|
+        <button onclick="setLang('km')" style="background:none;border:none;color:#B9C6F0;font-size:12px;">ខ្មែរ</button>
+      </span>
+    </div>
+    <div class="role-hint" data-t="demo_hint">Demo login: admin@dgacademy.edu.kh / admin123 — add more staff logins in Staff & HR</div>
+    <button onclick="fillDemoCredentials()" style="width:100%; margin-top:10px; padding:9px; border-radius:9px; border:1px dashed rgba(255,255,255,.25); background:transparent; color:#B9C6F0; font-size:12px; cursor:pointer;" data-t="use_demo_btn">Use demo login</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="shell">
+    <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+      <div class="sb-brand"><div class="logo">DG</div><div><div class="t">DG Academy</div><div class="s">AI WorkHub</div></div></div>
+      <div class="nav-group" id="navmenu"></div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <button class="icon-btn menu-btn" onclick="toggleSidebar()" id="menu-btn">☰</button>
+        <div class="search" style="position:relative;">
+          🔍 <input id="global-search" data-tph="search_ph" placeholder="Search students, documents, tasks…"
+              style="border:none; background:transparent; outline:none; font-size:13px; color:var(--text); flex:1; font-family:inherit;"
+              oninput="globalSearch(this.value)" onfocus="globalSearch(this.value)">
+          <div id="search-results" style="display:none; position:absolute; top:38px; left:0; right:0; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); max-height:360px; overflow-y:auto; z-index:30;"></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="lang-toggle"><button id="lang-en" class="active" onclick="setLang('en')">EN</button><button id="lang-km" onclick="setLang('km')">ខ្មែរ</button></div>
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+        <button class="icon-btn" onclick="renderPage('notifications')" id="notif-btn">🔔<span class="dot" id="notif-dot" style="display:none;"></span></button>
+        <div class="avatar" id="avatar-init">SA</div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+</div>
+
+<button id="ai-fab" onclick="toggleAI()">✦</button>
+<div id="ai-panel">
+  <div class="ai-head"><div style="font-size:18px;">✦</div>
+    <div><div class="t" data-t="ai_title">AI Assistant</div><div class="s" data-t="ai_sub">Answers from your permitted company data</div></div></div>
+  <div class="ai-body" id="ai-body"></div>
+  <div class="suggest">
+    <span onclick="askAI('Which leads have not been followed up today?')" data-t="s1">Leads to follow up</span>
+    <span onclick="askAI('Which students have not paid yet?')" data-t="s2">Unpaid students</span>
+    <span onclick="askAI('Generate weekly company report.')" data-t="s3">Weekly report</span>
+  </div>
+  <div class="ai-input"><input id="ai-in" placeholder="Ask about documents, students, tasks…" data-tph="ai_ph"><button onclick="sendAI()">➤</button></div>
+</div>
+
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal-inner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= i18n ================= */
+const dict = {
+  en:{tag:"AI WorkHub", welcome:"Welcome back", signin_sub:"Sign in to your company workspace", email:"Email",
+      password:"Password", signin:"Sign in", forgot:"Forgot password?", demo_hint:"Demo login: admin@dgacademy.edu.kh / admin123 — add more staff logins in Staff & HR", use_demo_btn:"Use demo login",
+      search_ph:"Search students, documents, tasks…", ai_title:"AI Assistant", ai_sub:"Answers from your permitted company data",
+      s1:"Leads to follow up", s2:"Unpaid students", s3:"Weekly report", ai_ph:"Ask about documents, students, tasks…",
+      dashboard:"Dashboard", ai:"AI Assistant", documents:"Documents", knowledge:"AI Knowledge Search", tasks:"Tasks & Workflow",
+      crm:"Students / CRM", courses:"Courses & Classes", payments:"Payments & Finance", content:"Content Creator",
+      reports:"Reports & Analytics", hr:"Staff & HR", calendar:"Calendar", notifications:"Notifications", settings:"Settings",
+      audit:"Security & Audit Logs", overview:"Company Overview", overview_sub:"Live snapshot across leads, students, revenue and operations",
+      leads_today:"Leads Today", conversion:"Sales Conversion", students_active:"Active Students", revenue:"Revenue This Month",
+      unpaid:"Unpaid Students", overdue:"Tasks Overdue", docs_uploaded:"Documents Uploaded", ai_alerts:"AI Alerts",
+      lead_growth:"Lead Growth", lead_growth_sub:"New leads by week, last 8 weeks", revenue_chart:"Revenue by Course", revenue_chart_sub:"Top courses, this month",
+      ai_insights:"AI Insights", ai_insights_sub:"Generated from this week's activity", recent_activity:"Recent Activity",
+      // common
+      btn_delete:"Delete", btn_cancel:"Cancel", btn_save:"Save", btn_add:"Add", btn_create:"Create", btn_upload:"Upload",
+      btn_filter:"Filter", btn_import:"Import", btn_approve:"Approve", btn_reject:"Reject", btn_back:"◀ Back", btn_next:"Next ▶", btn_submit:"Submit",
+      no_tasks:"No tasks", scaffold_sub:"Scaffolded module — next to build per the roadmap.", scaffold_body:" — coming in the next build phase.",
+      // documents
+      doc_sub:"Secure company files, permissioned by role and department.", th_name:"Name", th_category:"Category", th_dept:"Department",
+      th_conf:"Confidentiality", th_uploader:"Uploader", th_date:"Date", btn_upload_doc:"＋ Upload", modal_upload_title:"Upload document",
+      fld_file:"File", fld_category:"Category", fld_dept:"Department", fld_conf:"Confidentiality",
+      // tasks
+      tasks_sub:"Kanban view — company-wide task board.", view_kanban:"Kanban", view_list:"List", view_calendar:"Calendar",
+      btn_new_task:"＋ New Task", modal_new_task:"New task", fld_title:"Title", fld_title_ph:"e.g. Follow up with new leads",
+      fld_priority:"Priority", fld_status:"Status",
+      // crm
+      crm_sub:"Leads, students and pipeline — connected to courses & payments.", th_course:"Interested Course", th_source:"Source",
+      th_owner:"Owner", th_status:"Status", th_next:"Next Follow-up", btn_add_lead:"＋ Add Lead", modal_add_lead:"Add lead",
+      fld_fullname:"Full name", fld_source:"Lead source", fld_owner:"Owner / Sales person",
+      // payments
+      pay_sub:"Student payments, invoices and revenue status.", kpi_collected:"Total collected", kpi_outstanding:"Outstanding balance",
+      kpi_unpaid_students:"Students unpaid/partial", th_student:"Student", th_total:"Total", th_paid:"Paid", th_remaining:"Remaining",
+      th_method:"Method", btn_record_payment:"＋ Record Payment", modal_record_payment:"Record payment", fld_total_price:"Total price ($)",
+      fld_paid_now:"Amount paid now ($)", fld_method:"Payment method",
+      // courses
+      courses_sub:"Courses, pricing, teachers and class counts.", btn_new_course:"＋ New Course", modal_new_course:"New course",
+      fld_course_title:"Title", fld_price:"Price ($)", fld_level:"Level", fld_teacher:"Teacher",
+      // hr
+      hr_sub:"Staff directory, attendance and leave requests.", th_role:"Role", th_attendance:"Attendance", btn_add_staff:"＋ Add Staff",
+      modal_add_staff:"Add staff", leave_requests:"Leave requests", btn_request_leave:"＋ Request Leave", modal_request_leave:"Request leave",
+      th_type:"Type", th_from:"From", th_to:"To", fld_leave_type:"Type", th_staff:"Staff",
+      // content
+      content_sub:"Generate marketing content drafts, then review and schedule.", gen_title:"✦ Generate content",
+      gen_sub:"Describe the topic, pick a format — a draft appears instantly.", fld_topic:"Topic / course", fld_content_type:"Content type",
+      btn_generate:"✦ Generate draft", content_drafts:"Content drafts", empty_content:"No content drafts yet — generate one above.",
+      empty_body:"(empty draft)", btn_send_review:"Send to Review", btn_approve_content:"Approve", btn_schedule:"Schedule",
+      btn_mark_published:"Mark Published",
+      // reports
+      reports_sub:"Live company summary, generated from current data.", pipeline_title:"Lead pipeline by status", pipeline_sub:"All CRM records",
+      task_status_title:"Task status", task_status_sub:"Company-wide task board", ai_summary:"✦ AI summary", ai_summary_sub:"Auto-generated from live data",
+      metric:"Metric", value:"Value", m_total_leads:"Total leads", m_paid_students:"Total students paid", m_total_tasks:"Total tasks",
+      m_total_docs:"Total documents", m_total_revenue:"Total revenue",
+      // calendar
+      cal_sub:"Staff leave schedule and content publishing calendar.", th_date:"Date", th_event:"Event", th_type2:"Type",
+      undated:"Undated", empty_cal:"No scheduled events yet — leave requests and scheduled content will appear here.",
+      // notifications
+      notif_sub:"Auto-generated from current tasks, payments, leave and content status.", all_caught_up:"All caught up — no pending notifications.",
+      // settings
+      settings_sub:"Company profile, users and role permissions.", company_profile:"Company profile", company_profile_sub:"Shown across the app header and login screen.",
+      fld_company_name:"Company name", fld_tagline:"Tagline", btn_save_changes:"Save changes", users_title:"Users", users_sub:"From Staff & HR — manage there.",
+      role_ref_title:"Role permission reference", role_ref_sub:"Read-only summary — matches the permission matrix in the architecture plan.", th_role2:"Role", th_access:"Access level",
+      // audit
+      audit_sub:"Every action taken in this workspace, most recent first.", th_time:"Time", th_actor:"Actor", th_action:"Action", th_detail:"Detail",
+      // ai page
+      ai_page_desc:"The assistant is open in the panel on the right — it answers using the leads, tasks, payments, documents and content in this workspace, scoped to what you're permitted to see.", ai_try:"Try asking:",
+      rpt_ai1:(l,conv)=>`${l} leads in the pipeline, with a ${conv}% paid-conversion rate so far.`,
+      rpt_ai2:(rev)=>`Total revenue collected to date: $${rev}.`,
+      rpt_ai3:(open,urgent)=>`${open} tasks are still open, ${urgent} of them urgent.`,
+      rpt_ai4:(n)=>`${n} students have an unpaid or partial balance.`,
+      notif_overdue:(title,dept)=>`Urgent task overdue: "${title}" (${dept})`,
+      notif_payment:(student,amt)=>`Payment reminder: ${student} owes $${amt}`,
+      notif_leave:(staff,type)=>`Leave request pending approval: ${staff} (${type})`,
+      notif_review:(topic)=>`Content awaiting review: "${topic}"`,
+      notif_followup:(name)=>`Lead needs follow-up: ${name}`,
+      role_d1:"Full access to every module, including Settings and Audit Logs.",
+      role_d2:"Manage most modules; cannot change core security settings.",
+      role_d3:"View reports, assign tasks, approve workflows, manage teams.",
+      role_d4:"Manage own classes, students, lessons, homework, attendance.",
+      role_d5:"Manage leads, CRM, follow-ups, sales status.",
+      role_d6:"Manage content creator, calendar, campaigns.",
+      role_d7:"Manage payments, invoices, receipts, expenses.",
+      role_d8:"Manage staff profiles, attendance, leave, performance.",
+      role_d9:"View assigned tasks and permitted documents only.",
+      role_d10:"Own learning information only, if student portal enabled.",
+      know_sub:"Ask about company documents, leads, tasks, or payments — answers are grounded in this workspace's data.",
+      know_ph:"e.g. What is the process for enrolling a new student?", know_btn:"Search", know_no_results:"No matching results found in the data you have access to.",
+      know_examples:"Try:", know_docs_found:"Documents", know_answer:"Answer", chart_unavailable:"Chart needs an internet connection to load.",
+      btn_view:"View", no_content:"metadata only", no_file_content:"This document's file content wasn't stored (uploaded before this feature, or too large).",
+      preview_unavailable:"No inline preview for this file type — use Download to open it.", btn_download:"⬇ Download",
+      file_too_large:"File is larger than 800KB — saved the filename and details, but not the file content.",
+      file_size_hint:"Files up to 800KB are stored and viewable. Larger files save as metadata only (this is a prototype, not real cloud storage).",
+      login_error:"Incorrect email or password. Try admin@dgacademy.edu.kh / admin123.",
+      fld_email:"Email", fld_password:"Password (leave blank to auto-generate)", fld_password_ph:"leave blank to auto-generate",
+      email_taken:"That email is already used by another staff member.",
+      autofill_hint:"Auto-filled from the name (firstname.lastname@dgacademy.edu.kh) — you can edit it.",
+      backup_title:"Data backup", backup_sub:"Download a full backup of all company data as a file you control — independent of the app's automatic saving.",
+      btn_export:"⬇ Export backup", btn_import:"⬆ Restore from backup", last_backup:"Last backup:",
+      backup_done:"Backup downloaded — keep it somewhere safe.", backup_restored:"Data restored from backup.", backup_invalid:"That file doesn't look like a valid backup.",
+      staff_added_login:"Staff account created", share_credentials_hint:"Share these login details with the new staff member — this is the only time the password is shown.",
+      staff_added_nologin:"Staff added (no email — cannot log in until one is added).", btn_done:"Done", no_login:"No login access",
+      ai_source_live:"Live company data, answered by Claude", ai_error:"Sorry, I couldn't reach the AI right now. Please try again in a moment.",
+      or_divider:"or", google_signin:"Sign in with Google", google_not_configured:"Google Sign-In isn't set up yet — an admin needs to add a Google Client ID.",
+      google_demo_note:"Note: this isn't real Google verification yet — it's a demo shortcut until a Google Client ID is configured.",
+      // calendar grid
+      cal_today:"Today", cal_add_note:"＋ Add note", modal_day_notes:"Notes for", modal_add_note:"Add a note",
+      fld_note_title:"Title", fld_note_title_ph:"e.g. Team meeting, Payment due, Class starts",
+      fld_note_detail:"Detail (optional)", fld_note_color:"Color", no_notes_day:"No notes for this day yet.",
+      cal_shared_hint:"Visible to everyone who opens this workspace.",
+      day_sun:"Sun", day_mon:"Mon", day_tue:"Tue", day_wed:"Wed", day_thu:"Thu", day_fri:"Fri", day_sat:"Sat",
+      m1:"January", m2:"February", m3:"March", m4:"April", m5:"May", m6:"June", m7:"July", m8:"August", m9:"September", m10:"October", m11:"November", m12:"December",
+      save_failed_warning:"Couldn't save just now — your changes are still here, retrying automatically.",
+      insight1:"Leads increased this week, but follow-up response time is slowing on a few records.",
+      insight2:"\"AI for Marketing\" currently has the highest conversion among active courses.",
+      insight3:(n)=>`${n} urgent task(s) need manager attention.`,
+      insight4:(n)=>`${n} student(s) have a pending payment — reminders recommended today.`,
+      insight5:"Marketing content engagement is trending down vs last week."},
+  km:{tag:"AI WorkHub", welcome:"សូមស្វាគមន៍ត្រឡប់មកវិញ", signin_sub:"ចូលទៅកាន់កន្លែងធ្វើការក្រុមហ៊ុនរបស់អ្នក", email:"អ៊ីមែល",
+      password:"ពាក្យសម្ងាត់", signin:"ចូលប្រើប្រាស់", forgot:"ភ្លេចពាក្យសម្ងាត់?", demo_hint:"ចូលសាកល្បង៖ admin@dgacademy.edu.kh / admin123 — បន្ថែមគណនីបុគ្គលិកផ្សេងទៀតនៅ បុគ្គលិក និង HR", use_demo_btn:"ប្រើគណនីសាកល្បង",
+      search_ph:"ស្វែងរកសិស្ស ឯកសារ ភារកិច្ច…", ai_title:"ជំនួយការ AI", ai_sub:"ឆ្លើយតបផ្អែកលើទិន្នន័យក្រុមហ៊ុនដែលអ្នកមានសិទ្ធិ",
+      s1:"ដឹកនាំត្រូវតាមដាន", s2:"សិស្សមិនទាន់បង់ប្រាក់", s3:"របាយការណ៍សប្តាហ៍", ai_ph:"សួរអំពីឯកសារ សិស្ស ភារកិច្ច…",
+      dashboard:"ផ្ទាំងគ្រប់គ្រង", ai:"ជំនួយការ AI", documents:"ឯកសារ", knowledge:"ស្វែងរកចំណេះដឹង AI", tasks:"ភារកិច្ច និងលំហូរការងារ",
+      crm:"សិស្ស / CRM", courses:"វគ្គសិក្សា និងថ្នាក់", payments:"ការទូទាត់ និងហិរញ្ញវត្ថុ", content:"បង្កើតមាតិកា",
+      reports:"របាយការណ៍ និងវិភាគ", hr:"បុគ្គលិក និង HR", calendar:"ប្រតិទិន", notifications:"ការជូនដំណឹង", settings:"ការកំណត់",
+      audit:"សុវត្ថិភាព និងកំណត់ត្រា", overview:"ទិដ្ឋភាពទូទៅក្រុមហ៊ុន", overview_sub:"ស្ថានភាពផ្ទាល់នៃដឹកនាំ សិស្ស ចំណូល និងប្រតិបត្តិការ",
+      leads_today:"ដឹកនាំថ្ងៃនេះ", conversion:"អត្រាបំប្លែងលក់", students_active:"សិស្សសកម្ម", revenue:"ចំណូលខែនេះ",
+      unpaid:"សិស្សមិនទាន់បង់ប្រាក់", overdue:"ភារកិច្ចហួសកំណត់", docs_uploaded:"ឯកសារបានបញ្ចូល", ai_alerts:"ការជូនដំណឹង AI",
+      lead_growth:"កំណើនដឹកនាំ", lead_growth_sub:"ដឹកនាំថ្មីតាមសប្តាហ៍ (៨សប្តាហ៍ចុងក្រោយ)", revenue_chart:"ចំណូលតាមវគ្គសិក្សា", revenue_chart_sub:"វគ្គកំពូល ខែនេះ",
+      ai_insights:"ការវិភាគ AI", ai_insights_sub:"បង្កើតពីសកម្មភាពសប្តាហ៍នេះ", recent_activity:"សកម្មភាពថ្មីៗ",
+      // common
+      btn_delete:"លុប", btn_cancel:"បោះបង់", btn_save:"រក្សាទុក", btn_add:"បន្ថែម", btn_create:"បង្កើត", btn_upload:"ផ្ទុកឡើង",
+      btn_filter:"ត្រង", btn_import:"នាំចូល", btn_approve:"អនុម័ត", btn_reject:"បដិសេធ", btn_back:"◀ ថយក្រោយ", btn_next:"បន្ទាប់ ▶", btn_submit:"ដាក់ស្នើ",
+      no_tasks:"គ្មានភារកិច្ច", scaffold_sub:"ម៉ូឌុលកំពុងសាងសង់ — នឹងបន្ថែមតាមផែនការអភិវឌ្ឍន៍", scaffold_body:" — មកដល់ក្នុងដំណាក់កាលបន្ទាប់។",
+      // documents
+      doc_sub:"ឯកសារក្រុមហ៊ុនប្រកបដោយសុវត្ថិភាព កំណត់សិទ្ធិតាមតួនាទី និងនាយកដ្ឋាន។", th_name:"ឈ្មោះ", th_category:"ប្រភេទ", th_dept:"នាយកដ្ឋាន",
+      th_conf:"កម្រិតសម្ងាត់", th_uploader:"អ្នកផ្ទុកឡើង", th_date:"កាលបរិច្ឆេទ", btn_upload_doc:"＋ ផ្ទុកឡើង", modal_upload_title:"ផ្ទុកឯកសារឡើង",
+      fld_file:"ឯកសារ", fld_category:"ប្រភេទ", fld_dept:"នាយកដ្ឋាន", fld_conf:"កម្រិតសម្ងាត់",
+      // tasks
+      tasks_sub:"ទិដ្ឋភាព Kanban — ក្តារភារកិច្ចរបស់ក្រុមហ៊ុនទាំងមូល។", view_kanban:"Kanban", view_list:"បញ្ជី", view_calendar:"ប្រតិទិន",
+      btn_new_task:"＋ ភារកិច្ចថ្មី", modal_new_task:"ភារកិច្ចថ្មី", fld_title:"ចំណងជើង", fld_title_ph:"ឧ. តាមដានដឹកនាំថ្មី",
+      fld_priority:"អាទិភាព", fld_status:"ស្ថានភាព",
+      // crm
+      crm_sub:"ដឹកនាំ សិស្ស និងបំពង់ស្ថានភាព — ភ្ជាប់ជាមួយវគ្គសិក្សា និងការទូទាត់។", th_course:"វគ្គដែលចាប់អារម្មណ៍", th_source:"ប្រភព",
+      th_owner:"អ្នកទទួលបន្ទុក", th_status:"ស្ថានភាព", th_next:"តាមដានលើកក្រោយ", btn_add_lead:"＋ បន្ថែមដឹកនាំ", modal_add_lead:"បន្ថែមដឹកនាំ",
+      fld_fullname:"ឈ្មោះពេញ", fld_source:"ប្រភពដឹកនាំ", fld_owner:"អ្នកទទួលបន្ទុក / សេលស៍",
+      // payments
+      pay_sub:"ការទូទាត់សិស្ស វិក័យប័ត្រ និងស្ថានភាពចំណូល។", kpi_collected:"ចំណូលប្រមូលបានសរុប", kpi_outstanding:"សមតុល្យនៅសល់",
+      kpi_unpaid_students:"សិស្សមិនទាន់បង់/បង់ខ្លះ", th_student:"សិស្ស", th_total:"សរុប", th_paid:"បានបង់", th_remaining:"នៅសល់",
+      th_method:"វិធីទូទាត់", btn_record_payment:"＋ កត់ត្រាការទូទាត់", modal_record_payment:"កត់ត្រាការទូទាត់", fld_total_price:"តម្លៃសរុប ($)",
+      fld_paid_now:"ចំនួនបានបង់ឥឡូវ ($)", fld_method:"វិធីទូទាត់",
+      // courses
+      courses_sub:"វគ្គសិក្សា តម្លៃ គ្រូបង្រៀន និងចំនួនថ្នាក់។", btn_new_course:"＋ វគ្គថ្មី", modal_new_course:"វគ្គសិក្សាថ្មី",
+      fld_course_title:"ចំណងជើង", fld_price:"តម្លៃ ($)", fld_level:"កម្រិត", fld_teacher:"គ្រូបង្រៀន",
+      // hr
+      hr_sub:"បញ្ជីបុគ្គលិក វត្តមាន និងសំណើឈប់សម្រាក។", th_role:"តួនាទី", th_attendance:"វត្តមាន", btn_add_staff:"＋ បន្ថែមបុគ្គលិក",
+      modal_add_staff:"បន្ថែមបុគ្គលិក", leave_requests:"សំណើឈប់សម្រាក", btn_request_leave:"＋ ស្នើសុំឈប់សម្រាក", modal_request_leave:"ស្នើសុំឈប់សម្រាក",
+      th_type:"ប្រភេទ", th_from:"ចាប់ពី", th_to:"ដល់", fld_leave_type:"ប្រភេទ", th_staff:"បុគ្គលិក",
+      // content
+      content_sub:"បង្កើតគំរូមាតិកាទីផ្សារ រួចពិនិត្យ និងកំណត់ពេលចេញផ្សាយ។", gen_title:"✦ បង្កើតមាតិកា",
+      gen_sub:"សរសេរប្រធានបទ ជ្រើសរើសទម្រង់ — គំរូនឹងបង្ហាញភ្លាមៗ។", fld_topic:"ប្រធានបទ / វគ្គសិក្សា", fld_content_type:"ប្រភេទមាតិកា",
+      btn_generate:"✦ បង្កើតគំរូ", content_drafts:"គំរូមាតិកា", empty_content:"មិនទាន់មានគំរូមាតិកាទេ — បង្កើតមួយខាងលើ។",
+      empty_body:"(គំរូទទេ)", btn_send_review:"ផ្ញើទៅពិនិត្យ", btn_approve_content:"អនុម័ត", btn_schedule:"កំណត់ពេល",
+      btn_mark_published:"សម្គាល់ថាបានចេញផ្សាយ",
+      // reports
+      reports_sub:"សេចក្តីសង្ខេបក្រុមហ៊ុនផ្ទាល់ បង្កើតពីទិន្នន័យបច្ចុប្បន្ន។", pipeline_title:"បំពង់ស្ថានភាពដឹកនាំតាមស្ថានភាព", pipeline_sub:"កំណត់ត្រា CRM ទាំងអស់",
+      task_status_title:"ស្ថានភាពភារកិច្ច", task_status_sub:"ក្តារភារកិច្ចក្រុមហ៊ុនទាំងមូល", ai_summary:"✦ សេចក្តីសង្ខេប AI", ai_summary_sub:"បង្កើតដោយស្វ័យប្រវត្តិពីទិន្នន័យផ្ទាល់",
+      metric:"សូចនាករ", value:"តម្លៃ", m_total_leads:"ដឹកនាំសរុប", m_paid_students:"សិស្សបានបង់ប្រាក់សរុប", m_total_tasks:"ភារកិច្ចសរុប",
+      m_total_docs:"ឯកសារសរុប", m_total_revenue:"ចំណូលសរុប",
+      // calendar
+      cal_sub:"កាលវិភាគឈប់សម្រាកបុគ្គលិក និងប្រតិទិនចេញផ្សាយមាតិកា។", th_date:"កាលបរិច្ឆេទ", th_event:"ព្រឹត្តិការណ៍", th_type2:"ប្រភេទ",
+      undated:"មិនទាន់កំណត់កាលបរិច្ឆេទ", empty_cal:"មិនទាន់មានព្រឹត្តិការណ៍កំណត់ពេលទេ — សំណើឈប់សម្រាក និងមាតិកាកំណត់ពេលនឹងបង្ហាញនៅទីនេះ។",
+      // notifications
+      notif_sub:"បង្កើតដោយស្វ័យប្រវត្តិពីភារកិច្ច ការទូទាត់ ការឈប់សម្រាក និងស្ថានភាពមាតិកាបច្ចុប្បន្ន។", all_caught_up:"អស់ការជូនដំណឹងហើយ — គ្មានអ្វីត្រូវការការយកចិត្តទុកដាក់ទេ។",
+      // settings
+      settings_sub:"ព័ត៌មានក្រុមហ៊ុន អ្នកប្រើប្រាស់ និងសិទ្ធិតួនាទី។", company_profile:"ព័ត៌មានក្រុមហ៊ុន", company_profile_sub:"បង្ហាញនៅក្នុងក្បាលកម្មវិធី និងទំព័រចូល។",
+      fld_company_name:"ឈ្មោះក្រុមហ៊ុន", fld_tagline:"ស្លាកបាវចនា", btn_save_changes:"រក្សាទុកការផ្លាស់ប្តូរ", users_title:"អ្នកប្រើប្រាស់", users_sub:"ពី បុគ្គលិក និង HR — គ្រប់គ្រងនៅទីនោះ។",
+      role_ref_title:"តារាងយោងសិទ្ធិតួនាទី", role_ref_sub:"សេចក្តីសង្ខេបសម្រាប់មើលតែប៉ុណ្ណោះ — ដូចតារាងសិទ្ធិក្នុងផែនការស្ថាបត្យកម្ម។", th_role2:"តួនាទី", th_access:"កម្រិតសិទ្ធិ",
+      // audit
+      audit_sub:"រាល់សកម្មភាពដែលបានធ្វើក្នុងកន្លែងធ្វើការនេះ តាមលំដាប់ថ្មីបំផុតមុន។", th_time:"ពេលវេលា", th_actor:"អ្នកធ្វើ", th_action:"សកម្មភាព", th_detail:"ព័ត៌មានលម្អិត",
+      // ai page
+      ai_page_desc:"ជំនួយការកំពុងបើកនៅផ្នែកខាងស្តាំ — វាឆ្លើយដោយប្រើប្រាស់ទិន្នន័យដឹកនាំ ភារកិច្ច ការទូទាត់ ឯកសារ និងមាតិកា ក្នុងវិសាលភាពសិទ្ធិរបស់អ្នក។", ai_try:"សាកសួរ៖",
+      rpt_ai1:(l,conv)=>`ដឹកនាំ ${l} នាក់ក្នុងបំពង់ស្ថានភាព ជាមួយអត្រាបំប្លែងទៅជាការបង់ប្រាក់ ${conv}%។`,
+      rpt_ai2:(rev)=>`ចំណូលសរុបប្រមូលបានរហូតដល់ពេលនេះ៖ $${rev}។`,
+      rpt_ai3:(open,urgent)=>`ភារកិច្ច ${open} នៅតែបើក ក្នុងនោះ ${urgent} ជាបន្ទាន់។`,
+      rpt_ai4:(n)=>`សិស្ស ${n} នាក់មិនទាន់បង់ ឬបង់ខ្លះ។`,
+      notif_overdue:(title,dept)=>`ភារកិច្ចបន្ទាន់ហួសកំណត់៖ "${title}" (${dept})`,
+      notif_payment:(student,amt)=>`ការរំលឹកទូទាត់៖ ${student} នៅជំពាក់ $${amt}`,
+      notif_leave:(staff,type)=>`សំណើឈប់សម្រាករង់ចាំអនុម័ត៖ ${staff} (${SV(type)})`,
+      notif_review:(topic)=>`មាតិការង់ចាំពិនិត្យ៖ "${topic}"`,
+      notif_followup:(name)=>`ដឹកនាំត្រូវការតាមដាន៖ ${name}`,
+      role_d1:"សិទ្ធិពេញលេញលើគ្រប់ម៉ូឌុលទាំងអស់ រួមទាំងការកំណត់ និង Audit Log។",
+      role_d2:"គ្រប់គ្រងម៉ូឌុលភាគច្រើន មិនអាចប្តូរការកំណត់សុវត្ថិភាពស្នូលបានទេ។",
+      role_d3:"មើលរបាយការណ៍ ចាត់តាំងភារកិច្ច អនុម័តលំហូរការងារ គ្រប់គ្រងក្រុម។",
+      role_d4:"គ្រប់គ្រងថ្នាក់ សិស្ស មេរៀន កិច្ចការផ្ទះ វត្តមានផ្ទាល់ខ្លួន។",
+      role_d5:"គ្រប់គ្រងដឹកនាំ CRM ការតាមដាន ស្ថានភាពលក់។",
+      role_d6:"គ្រប់គ្រងការបង្កើតមាតិកា ប្រតិទិន យុទ្ធនាការ។",
+      role_d7:"គ្រប់គ្រងការទូទាត់ វិក័យប័ត្រ បង្កាន់ដៃ ចំណាយ។",
+      role_d8:"គ្រប់គ្រងព័ត៌មានបុគ្គលិក វត្តមាន ការឈប់សម្រាក សមិទ្ធិផល។",
+      role_d9:"មើលតែភារកិច្ចដែលបានចាត់តាំង និងឯកសារដែលមានសិទ្ធិប៉ុណ្ណោះ។",
+      role_d10:"ព័ត៌មានការសិក្សាផ្ទាល់ខ្លួនប៉ុណ្ណោះ ប្រសិនបើបើក Student Portal។",
+      know_sub:"សួរអំពីឯកសារក្រុមហ៊ុន ដឹកនាំ ភារកិច្ច ឬការទូទាត់ — ចម្លើយផ្អែកលើទិន្នន័យផ្ទាល់ក្នុងកន្លែងធ្វើការនេះ។",
+      know_ph:"ឧ. តើ Process ទទួលសិស្សថ្មីធ្វើដូចម្តេច?", know_btn:"ស្វែងរក", know_no_results:"រកមិនឃើញលទ្ធផលដែលត្រូវគ្នា ក្នុងទិន្នន័យដែលអ្នកមានសិទ្ធិទេ។",
+      know_examples:"សាកល្បង៖", know_docs_found:"ឯកសារ", know_answer:"ចម្លើយ", chart_unavailable:"ក្រាហ្វត្រូវការអ៊ីនធឺណិតដើម្បីផ្ទុក។",
+      btn_view:"មើល", no_content:"ព័ត៌មានតែប៉ុណ្ណោះ", no_file_content:"ខ្លឹមសារឯកសារនេះមិនបានរក្សាទុកទេ (បានផ្ទុកឡើងមុនមុខងារនេះ ឬធំពេក)។",
+      preview_unavailable:"មិនអាចមើលឯកសារប្រភេទនេះដោយផ្ទាល់ទេ — សូមប្រើ Download ដើម្បីបើកវា។", btn_download:"⬇ ទាញយក",
+      file_too_large:"ឯកសារធំជាង 800KB — បានរក្សាទុកឈ្មោះ និងព័ត៌មាន ប៉ុន្តែមិនរក្សាខ្លឹមសារឯកសារទេ។",
+      file_size_hint:"ឯកសារត្រឹម 800KB អាចរក្សាទុក និងមើលបាន។ ឯកសារធំជាងនេះនឹងរក្សាទុកតែព័ត៌មានប៉ុណ្ណោះ (នេះជា prototype មិនមែន cloud storage ពិតទេ)។",
+      login_error:"អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។ សាកល្បង admin@dgacademy.edu.kh / admin123។",
+      fld_email:"អ៊ីមែល", fld_password:"ពាក្យសម្ងាត់ (ទុកទទេដើម្បីបង្កើតដោយស្វ័យប្រវត្តិ)", fld_password_ph:"ទុកទទេដើម្បីបង្កើតដោយស្វ័យប្រវត្តិ",
+      email_taken:"អ៊ីមែលនេះត្រូវបានប្រើដោយបុគ្គលិកផ្សេងរួចហើយ។",
+      autofill_hint:"បំពេញដោយស្វ័យប្រវត្តិពីឈ្មោះ (ឈ្មោះ.ត្រកូល@dgacademy.edu.kh) — អាចកែបាន។",
+      backup_title:"ការបម្រុងទុកទិន្នន័យ", backup_sub:"ទាញយកទិន្នន័យក្រុមហ៊ុនទាំងអស់ជាឯកសារដែលអ្នកគ្រប់គ្រងផ្ទាល់ខ្លួន — ដាច់ដោយឡែកពីការរក្សាទុកស្វ័យប្រវត្តិរបស់កម្មវិធី។",
+      btn_export:"⬇ ទាញយកបម្រុងទុក", btn_import:"⬆ ស្តារពីឯកសារបម្រុងទុក", last_backup:"បម្រុងទុកចុងក្រោយ៖",
+      backup_done:"បានទាញយកឯកសារបម្រុងទុក — សូមរក្សាទុកនៅកន្លែងសុវត្ថិភាព។", backup_restored:"បានស្តារទិន្នន័យពីឯកសារបម្រុងទុក។", backup_invalid:"ឯកសារនេះមិនមែនជាឯកសារបម្រុងទុកត្រឹមត្រូវទេ។",
+      staff_added_login:"បានបង្កើតគណនីបុគ្គលិក", share_credentials_hint:"ចែករំលែកព័ត៌មានចូលប្រើនេះទៅបុគ្គលិកថ្មី — នេះជាលើកតែមួយគត់ដែលពាក្យសម្ងាត់បង្ហាញ។",
+      staff_added_nologin:"បានបន្ថែមបុគ្គលិក (គ្មានអ៊ីមែល — មិនអាចចូលប្រើបានទេ រហូតដល់មានអ៊ីមែល)។", btn_done:"រួចរាល់", no_login:"គ្មានសិទ្ធិចូលប្រើ",
+      ai_source_live:"ទិន្នន័យក្រុមហ៊ុនផ្ទាល់ ឆ្លើយដោយ Claude", ai_error:"សូមអភ័យទោស ខ្ញុំមិនអាចភ្ជាប់ទៅ AI បានទេពេលនេះ។ សូមសាកល្បងម្តងទៀត។",
+      or_divider:"ឬ", google_signin:"ចូលប្រើប្រាស់ដោយ Google", google_not_configured:"Google Sign-In មិនទាន់បានកំណត់រចនាសម្ព័ន្ធទេ — admin ត្រូវបន្ថែម Google Client ID។",
+      google_demo_note:"ចំណាំ៖ នេះមិនទាន់ជាការផ្ទៀងផ្ទាត់ Google ពិតទេ — ជាផ្លូវកាត់ demo រហូតដល់មានការកំណត់ Google Client ID។",
+      // calendar grid
+      cal_today:"ថ្ងៃនេះ", cal_add_note:"＋ បន្ថែម Note", modal_day_notes:"Note សម្រាប់", modal_add_note:"បន្ថែម Note",
+      fld_note_title:"ចំណងជើង", fld_note_title_ph:"ឧ. ប្រជុំក្រុម, ថ្ងៃត្រូវបង់ប្រាក់, ថ្នាក់ចាប់ផ្តើម",
+      fld_note_detail:"ព័ត៌មានលម្អិត (មិនចាំបាច់)", fld_note_color:"ពណ៌", no_notes_day:"មិនទាន់មាន Note សម្រាប់ថ្ងៃនេះទេ។",
+      cal_shared_hint:"អ្នកគ្រប់គ្នាដែលបើកកន្លែងធ្វើការនេះអាចមើលឃើញ។",
+      day_sun:"អា", day_mon:"ច", day_tue:"អ", day_wed:"ព", day_thu:"ព្រ", day_fri:"សុ", day_sat:"ស",
+      m1:"មករា", m2:"កុម្ភៈ", m3:"មីនា", m4:"មេសា", m5:"ឧសភា", m6:"មិថុនា", m7:"កក្កដា", m8:"សីហា", m9:"កញ្ញា", m10:"តុលា", m11:"វិច្ឆិកា", m12:"ធ្នូ",
+      save_failed_warning:"មិនអាចរក្សាទុកបានទេពេលនេះ — ការផ្លាស់ប្តូររបស់អ្នកនៅតែមាន កំពុងព្យាយាមម្តងទៀតដោយស្វ័យប្រវត្តិ។",
+      insight1:"ដឹកនាំកើនឡើងសប្តាហ៍នេះ ប៉ុន្តែពេលឆ្លើយតបតាមដានយឺតជាងមុនចំពោះកំណត់ត្រាមួយចំនួន។",
+      insight2:"វគ្គ \"AI for Marketing\" បច្ចុប្បន្នមានអត្រាបំប្លែងខ្ពស់បំផុតក្នុងចំណោមវគ្គសិក្សាសកម្មទាំងអស់។",
+      insight3:(n)=>`ភារកិច្ចបន្ទាន់ ${n} ត្រូវការការយកចិត្តទុកដាក់ពីអ្នកគ្រប់គ្រង។`,
+      insight4:(n)=>`សិស្ស ${n} នាក់មានការទូទាត់មិនទាន់រួច — ណែនាំឲ្យរំលឹកថ្ងៃនេះ។`,
+      insight5:"ការចូលរួមមាតិកាទីផ្សារកំពុងធ្លាក់ចុះបើប្រៀបធៀបនឹងសប្តាហ៍មុន។"}
+};
+let lang='en';
+function setLang(l){
+  lang=l; document.documentElement.setAttribute('lang-mode', l);
+  document.getElementById('lang-en')?.classList.toggle('active', l==='en');
+  document.getElementById('lang-km')?.classList.toggle('active', l==='km');
+  document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.getAttribute('data-t'); if(dict[l][k]) el.textContent = dict[l][k]; });
+  document.querySelectorAll('[data-tph]').forEach(el=>{ const k=el.getAttribute('data-tph'); if(dict[l][k]) el.placeholder = dict[l][k]; });
+  renderNav(); if(document.getElementById('app').style.display==='block') renderPage(currentPage);
+  savePrefs();
+}
+function T(k){ return dict[lang][k] || k; }
+const STATUS_KM = {
+  'To Do':'ត្រូវធ្វើ','Doing':'កំពុងធ្វើ','Review':'កំពុងពិនិត្យ','Done':'រួចរាល់',
+  'Low':'ទាប','Medium':'មធ្យម','High':'ខ្ពស់','Urgent':'បន្ទាន់',
+  'New Lead':'ដឹកនាំថ្មី','Contacted':'បានទាក់ទង','Follow-up':'តាមដាន','Interested':'ចាប់អារម្មណ៍',
+  'Payment Pending':'រង់ចាំបង់ប្រាក់','Paid':'បានបង់ប្រាក់','Studying':'កំពុងសិក្សា','Completed':'បញ្ចប់',
+  'Lost':'បាត់បង់','Not Interested':'មិនចាប់អារម្មណ៍',
+  'Unpaid':'មិនទាន់បង់','Partial':'បង់ខ្លះ',
+  'Active':'សកម្ម','Draft':'សេចក្តីព្រាង','Archived':'ទុកក្នុងបណ្ណសារ',
+  'Present':'មានវត្តមាន','Late':'យឺត','Absent':'អវត្តមាន',
+  'Pending':'កំពុងរង់ចាំ','Approved':'បានអនុម័ត','Rejected':'បានបដិសេធ',
+  'Scheduled':'បានកំណត់ពេល','Published':'បានចេញផ្សាយ','Leave':'ច្បាប់ឈប់សម្រាក',
+  'Beginner':'កម្រិតដំបូង','Intermediate':'កម្រិតមធ្យម','Advanced':'កម្រិតខ្ពស់',
+  'Annual Leave':'ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ','Sick Leave':'ច្បាប់ឈប់ដោយឈឺ','Unpaid Leave':'ច្បាប់ឈប់មិនបានប្រាក់','Emergency Leave':'ច្បាប់ឈប់បន្ទាន់',
+  'Facebook Post':'ប្រកាស Facebook','TikTok Script':'អត្ថបទ TikTok','YouTube Shorts Script':'អត្ថបទ YouTube Shorts',
+  'Ads Copy':'អត្ថបទផ្សាយពាណិជ្ជកម្ម','Caption':'ចំណងជើងរូបភាព','30-Day Content Plan':'ផែនការមាតិកា ៣០ថ្ងៃ',
+  'Hook':'ការទាក់ទាញចាប់ផ្តើម (Hook)','Video Script 8s':'អត្ថបទវីដេអូ ៨វិនាទី','Video Script 15s':'អត្ថបទវីដេអូ ១៥វិនាទី',
+  'Video Script 30s':'អត្ថបទវីដេអូ ៣០វិនាទី','AI Image Prompt':'Prompt រូបភាព AI','AI Video Prompt':'Prompt វីដេអូ AI',
+};
+function SV(val){ return lang==='km' ? (STATUS_KM[val] || val) : val; }
+
+/* ================= theme ================= */
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', isDark? '' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark? '🌙':'☀️';
+  savePrefs();
+}
+
+/* ================= persistent data store ================= */
+const uid = () => 'id_' + Math.random().toString(36).slice(2,9);
+const DEFAULT_DATA = {
+  leads:[
+    {id:uid(), name:'Ly Sreymom', course:'Track C: Practical AI for MSMEs (AIM ASEAN)', source:'Facebook', owner:'Vibol', status:'Paid', next:'2026-06-30'},
+    {id:uid(), name:'Chea Ratanak', course:'Track A: AI Foundations and Literacy', source:'Referral', owner:'Sok Dara', status:'Studying', next:'2026-06-29'},
+    {id:uid(), name:'Heng Sokha', course:'Track E: Content, Creativity and Communication', source:'TikTok', owner:'Vibol', status:'Payment Pending', next:'2026-07-01'},
+    {id:uid(), name:'Nary Bopha', course:'Track F: Data-Ready Skills — Intro to Data and AI-Assisted Analysis', source:'Website', owner:'Chan Vichea', status:'Follow-up', next:'2026-07-01'},
+    {id:uid(), name:'Pich Rithy', course:'Track D: AI for Teachers (AI Teach for ASEAN)', source:'Event', owner:'Sok Dara', status:'New Lead', next:'—'},
+  ],
+  tasks:[
+    {id:uid(), title:'Draft AI for Business ads copy', dept:'Marketing', priority:'High', status:'To Do'},
+    {id:uid(), title:'Prepare August class schedule', dept:'Training', priority:'Medium', status:'To Do'},
+    {id:uid(), title:'Follow up 6 pending leads', dept:'Sales', priority:'Urgent', status:'Doing'},
+    {id:uid(), title:'Fix invoice PDF template', dept:'Accounting', priority:'Medium', status:'Doing'},
+    {id:uid(), title:'Q2 Sales SOP — final review', dept:'Manager', priority:'High', status:'Review'},
+    {id:uid(), title:'Publish TikTok script batch 4', dept:'Marketing', priority:'Low', status:'Done'},
+    {id:uid(), title:'Approve Sophea leave request', dept:'HR', priority:'Low', status:'Done'},
+  ],
+  documents:[
+    {id:uid(), name:'Staff Leave Policy.pdf', category:'Company Policy', dept:'HR', conf:'Manager Only', uploader:'Sok Dara', date:'2026-06-28'},
+    {id:uid(), name:'Q2 Sales SOP.pdf', category:'SOP / Process', dept:'Sales', conf:'Department Only', uploader:'Chan Vichea', date:'2026-06-27'},
+    {id:uid(), name:'AI for Business — Syllabus.docx', category:'Course Material', dept:'Training', conf:'Public Internal', uploader:'Hin Sopheap', date:'2026-06-25'},
+    {id:uid(), name:'Client Contract — ABC Corp.pdf', category:'Contract', dept:'Sales', conf:'Confidential', uploader:'Vibol', date:'2026-06-22'},
+    {id:uid(), name:'Monthly Revenue Report.xlsx', category:'Internal Report', dept:'Accounting', conf:'Admin Only', uploader:'Sophea', date:'2026-06-20'},
+  ],
+  payments:[
+    {id:uid(), student:'Ly Sreymom', course:'Track C: Practical AI for MSMEs (AIM ASEAN)', total:280, paid:280, method:'ABA', date:'2026-06-30', staff:'Sophea'},
+    {id:uid(), student:'Chea Ratanak', course:'Track A: AI Foundations and Literacy', total:220, paid:220, method:'Cash', date:'2026-06-29', staff:'Sophea'},
+    {id:uid(), student:'Heng Sokha', course:'Track E: Content, Creativity and Communication', total:260, paid:0, method:'—', date:'—', staff:'Sophea'},
+    {id:uid(), student:'Nary Bopha', course:'Track F: Data-Ready Skills — Intro to Data and AI-Assisted Analysis', total:300, paid:150, method:'Wing', date:'2026-06-24', staff:'Sophea'},
+    {id:uid(), student:'Pich Rithy', course:'Track D: AI for Teachers (AI Teach for ASEAN)', total:240, paid:0, method:'—', date:'—', staff:'Sophea'},
+  ],
+  courses:[
+    {id:uid(), title:'Track A: AI Foundations and Literacy', category:'AI Foundations', price:0, level:'Beginner', status:'Draft', teacher:'Unassigned', classCount:0},
+    {id:uid(), title:'Track B: Responsible and Safe AI', category:'AI Ethics', price:0, level:'Intermediate', status:'Draft', teacher:'Unassigned', classCount:0},
+    {id:uid(), title:'Track C: Practical AI for MSMEs (AIM ASEAN)', category:'Business Automation', price:0, level:'Intermediate', status:'Draft', teacher:'Unassigned', classCount:0},
+    {id:uid(), title:'Track D: AI for Teachers (AI Teach for ASEAN)', category:'Education', price:0, level:'Beginner', status:'Draft', teacher:'Unassigned', classCount:0},
+    {id:uid(), title:'Track E: Content, Creativity and Communication', category:'Content', price:0, level:'Intermediate', status:'Draft', teacher:'Unassigned', classCount:0},
+    {id:uid(), title:'Track F: Data-Ready Skills — Intro to Data and AI-Assisted Analysis', category:'Data & Analytics', price:0, level:'Advanced', status:'Draft', teacher:'Unassigned', classCount:0},
+  ],
+  staff:[
+    {id:uid(), name:'Hin Sopheap', role:'Teacher', dept:'Training', status:'Active', attendance:'Present', email:'sopheap.hin@dgacademy.edu.kh', password:'sopheaphin123'},
+    {id:uid(), name:'Chan Serey', role:'Teacher', dept:'Training', status:'Active', attendance:'Present', email:'chan.serey@dgacademy.edu.kh', password:'chanserey123'},
+    {id:uid(), name:'Ngeth Chou', role:'Teacher', dept:'Training', status:'Active', attendance:'Present', email:'ngeth.chou@dgacademy.edu.kh', password:'ngethchou123'},
+    {id:uid(), name:'Siam Monileak', role:'Teacher', dept:'Training', status:'Active', attendance:'Late', email:'siam.monileak@dgacademy.edu.kh', password:'siammonileak123'},
+    {id:uid(), name:'Yun Phan', role:'Teacher', dept:'Training', status:'Active', attendance:'Present', email:'yun.phan@dgacademy.edu.kh', password:'yunphan123'},
+    {id:uid(), name:'Gilbert Ng', role:'Teacher', dept:'Training', status:'Active', attendance:'Present', email:'gilbert.ng@dgacademy.edu.kh', password:'gilbertng123'},
+    {id:uid(), name:'Sok Dara', role:'HR', dept:'HR', status:'Active', attendance:'Present', email:'hr@dgacademy.edu.kh', password:'hr123'},
+    {id:uid(), name:'Chan Vichea', role:'Sales', dept:'Sales', status:'Active', attendance:'Present', email:'chanvichea@dgacademy.edu.kh', password:'sales123'},
+    {id:uid(), name:'Vibol', role:'Sales', dept:'Sales', status:'Active', attendance:'Late', email:'sales@dgacademy.edu.kh', password:'sales123'},
+    {id:uid(), name:'Sophea', role:'Marketing', dept:'Marketing', status:'Active', attendance:'Present', email:'sophea@dgacademy.edu.kh', password:'market123'},
+    {id:uid(), name:'Super Admin', role:'Super Admin', dept:'Management', status:'Active', attendance:'Present', email:'admin@dgacademy.edu.kh', password:'admin123'},
+  ],
+  leaves:[
+    {id:uid(), staff:'Sophea', type:'Annual Leave', from:'2026-07-05', to:'2026-07-06', status:'Pending'},
+    {id:uid(), staff:'Hin Sopheap', type:'Sick Leave', from:'2026-06-24', to:'2026-06-24', status:'Approved'},
+  ],
+  content:[],
+  auditLogs:[
+    {id:uid(), actor:'System', action:'System initialized', detail:'DG Academy AI WorkHub demo workspace created', time:new Date().toLocaleString()},
+  ],
+  settings:{ companyName:'DG Academy', tagline:'Making Organizations Intelligent' },
+  theme:'', lang:'en'
+};
+let DATA = JSON.parse(JSON.stringify(DEFAULT_DATA)); // always a real object from the start — never null/undefined
+async function loadState(){
+  try{
+    {
+      const r = await storageGet('workhub_data', true);
+      if(r && r.value){
+        const saved = JSON.parse(r.value);
+        // merge saved data onto a fresh default so any fields added in newer app versions
+        // (e.g. payments, courses, staff, leaves, content) are never missing/undefined.
+        DATA = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), saved);
+        ['leads','tasks','documents','payments','courses','staff','leaves','content','auditLogs'].forEach(k=>{
+          if(!Array.isArray(DATA[k])) DATA[k] = JSON.parse(JSON.stringify(DEFAULT_DATA[k]));
+        });
+        if(!DATA.settings || typeof DATA.settings !== 'object') DATA.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+        // repair any content drafts saved with an empty body by an older version of the app
+        if(Array.isArray(DATA.content)){
+          DATA.content.forEach(c=>{
+            if(!c.body){ c.body = `Draft content for "${c.topic}" (${c.type}) — click Generate on a new draft to fill this in with a real template.`; }
+          });
+        }
+        // safety net: if this is an older saved session where staff have no login credentials yet,
+        // make sure at least one working admin login always exists so nobody gets locked out.
+        if(!Array.isArray(DATA.staff)) DATA.staff = [];
+        const hasAnyLogin = DATA.staff.some(s=>s.email && s.password);
+        if(!hasAnyLogin){
+          const adminSeed = DEFAULT_DATA.staff.find(s=>s.email==='admin@dgacademy.edu.kh');
+          if(adminSeed && !DATA.staff.some(s=>s.email==='admin@dgacademy.edu.kh')) DATA.staff.push(JSON.parse(JSON.stringify(adminSeed)));
+        }
+      }
+    }
+  }catch(e){ /* no saved data yet, or storage unavailable — keep the built-in defaults */ }
+  try{
+    {
+      const cr = await storageGet('workhub_calendar_events', true);
+      if(cr && cr.value){ CAL_EVENTS = JSON.parse(cr.value); }
+    }
+  }catch(e){ /* no shared calendar events yet */ }
+  try{
+    {
+      const pr = await storageGet('workhub_prefs', false);
+      if(pr && pr.value){ const prefs = JSON.parse(pr.value); if(prefs.theme) DATA.theme = prefs.theme; if(prefs.lang) DATA.lang = prefs.lang; }
+    }
+  }catch(e){ /* no personal prefs saved yet */ }
+  try{
+    if(DATA.theme){ document.documentElement.setAttribute('data-theme', DATA.theme); const tb=document.getElementById('theme-btn'); if(tb) tb.textContent = DATA.theme==='dark'?'☀️':'🌙'; }
+    if(DATA.lang) setLang(DATA.lang);
+    if(document.getElementById('app') && document.getElementById('app').style.display==='block') renderPage(currentPage);
+  }catch(e){ console.error('UI sync after load failed', e); }
+}
+function savePrefs(){
+  (async ()=>{
+    try{
+      await storageSet('workhub_prefs', JSON.stringify({theme: document.documentElement.getAttribute('data-theme')||'', lang}), false);
+    }catch(e){ console.error('prefs save failed (non-critical)', e); }
+  })();
+}
+let lastSaveFailToast = 0;
+function notifySaveFailure(){
+  const now = Date.now();
+  if(now - lastSaveFailToast > 4000){
+    lastSaveFailToast = now;
+    showToast(T('save_failed_warning'));
+  }
+}
+/* ================= storage abstraction =================
+   Prefers Claude's window.storage (shared across everyone on the same link).
+   Falls back to localStorage when running standalone (e.g. on Vercel/GitHub Pages) —
+   this at least persists data per-browser/per-device across reloads, even though
+   it can't sync between different people the way window.storage can. */
+const LS_PREFIX = 'dgacademy_workhub_';
+async function storageGet(key, shared){
+  if(window.storage && typeof window.storage.get === 'function'){
+    return await window.storage.get(key, shared);
+  }
+  try{
+    const raw = localStorage.getItem(LS_PREFIX + key);
+    if(raw===null) throw new Error('not found');
+    return { key, value: raw, shared };
+  }catch(e){ throw e instanceof Error ? e : new Error('not found'); }
+}
+async function storageSet(key, value, shared){
+  if(window.storage && typeof window.storage.set === 'function'){
+    return await window.storage.set(key, value, shared);
+  }
+  localStorage.setItem(LS_PREFIX + key, value);
+  return { key, value, shared };
+}
+let CAL_EVENTS = [];
+let calSaveTimer=null;
+function saveCalEvents(retry){
+  clearTimeout(calSaveTimer);
+  calSaveTimer = setTimeout(async ()=>{
+    try{
+      await storageSet('workhub_calendar_events', JSON.stringify(CAL_EVENTS), true);
+    }catch(e){
+      console.error('calendar save failed', e);
+      notifySaveFailure();
+      if(!retry) setTimeout(()=>saveCalEvents(true), 3000);
+    }
+  }, 250);
+}
+let saveTimer=null;
+function saveState(retry){
+  if(!DATA) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      await storageSet('workhub_data', JSON.stringify(DATA), true);
+    }
+    catch(e){
+      console.error('save failed', e);
+      notifySaveFailure();
+      if(!retry) setTimeout(()=>saveState(true), 3000);
+    }
+  }, 250);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(t._timer); t._timer = setTimeout(()=>{ t.style.display='none'; }, 2200);
+}
+function logAudit(action, detail){
+  if(!DATA.auditLogs) DATA.auditLogs = [];
+  DATA.auditLogs.unshift({id:uid(), actor:'You', action, detail: detail||'', time:new Date().toLocaleString()});
+  if(DATA.auditLogs.length>300) DATA.auditLogs.length = 300;
+}
+
+/* ================= auth ================= */
+function fillDemoCredentials(){
+  document.getElementById('login-email').value = 'admin@dgacademy.edu.kh';
+  document.getElementById('login-password').value = 'admin123';
+}
+function doLogin(){
+  const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+  const password = document.getElementById('login-password').value || '';
+  const errBox = document.getElementById('login-error');
+  const user = (DATA.staff||[]).find(u => u.email && u.email.toLowerCase()===email && u.password===password);
+  if(!user){
+    errBox.textContent = T('login_error');
+    errBox.style.display = 'block';
+    logAudit('Login failed', email || '(empty)');
+    saveState();
+    return;
+  }
+  errBox.style.display = 'none';
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  const initials = user.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('avatar-init').textContent = initials;
+  currentUser = user;
+  logAudit('Login', user.email+' ('+user.role+')');
+  saveState();
+  renderNav(); renderPage('dashboard');
+}
+
+/* ================= nav ================= */
+const menu = [
+  {id:'dashboard', ic:'📊', key:'dashboard'}, {id:'ai', ic:'✦', key:'ai'},
+  {id:'documents', ic:'📁', key:'documents'}, {id:'knowledge', ic:'🔎', key:'knowledge'},
+  {id:'tasks', ic:'🗂️', key:'tasks'}, {id:'crm', ic:'👥', key:'crm'},
+  {id:'courses', ic:'🎓', key:'courses'}, {id:'payments', ic:'💳', key:'payments'},
+  {id:'content', ic:'✍️', key:'content'}, {id:'reports', ic:'📈', key:'reports'},
+  {id:'hr', ic:'🧑\u200d💼', key:'hr'}, {id:'calendar', ic:'📅', key:'calendar'},
+  {id:'notifications', ic:'🔔', key:'notifications'}, {id:'settings', ic:'⚙️', key:'settings'},
+  {id:'audit', ic:'🛡️', key:'audit'},
+];
+/* ================= Google Sign-In (dormant until configured) =================
+   To enable: paste your Google Cloud OAuth Client ID below (Google Cloud Console →
+   APIs & Services → Credentials → Create OAuth client ID → Web application →
+   add this page's URL under Authorized JavaScript origins). Leave blank to keep
+   the Google button showing a "not configured" message instead. */
+const GOOGLE_CLIENT_ID = ''; // <-- paste your Client ID here, e.g. '123-abc.apps.googleusercontent.com'
+
+function initGoogleSignIn(){
+  const fallback = document.getElementById('google-btn-fallback');
+  const container = document.getElementById('google-btn-container');
+  if(!GOOGLE_CLIENT_ID){
+    if(fallback) fallback.style.display = 'flex';
+    if(container) container.style.display = 'none';
+    return;
+  }
+  if(fallback) fallback.style.display = 'none';
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.async = true;
+  script.onload = ()=>{
+    try{
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+      google.accounts.id.renderButton(container, { theme:'outline', size:'large', width:280, text:'signin_with' });
+    }catch(e){ console.error('Google Sign-In init failed', e); if(fallback) fallback.style.display='flex'; }
+  };
+  script.onerror = ()=>{ if(fallback) fallback.style.display='flex'; };
+  document.head.appendChild(script);
+}
+function googleNotConfigured(){
+  // No real Google Client ID configured yet — log straight in with a demo account
+  // instead of blocking the person, and be upfront that this isn't real Google verification.
+  let user = DATA.staff.find(s=>s.email==='google.demo@dgacademy.edu.kh');
+  if(!user){
+    user = {id:uid(), name:'Google Demo User', role:'Staff', dept:'Admin', status:'Active', attendance:'Present', email:'google.demo@dgacademy.edu.kh', password:null, viaGoogle:true};
+    DATA.staff.unshift(user);
+    logAudit('Staff added via Google demo shortcut', user.email);
+  }
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('avatar-init').textContent = 'GD';
+  currentUser = user;
+  logAudit('Login via Google (demo shortcut, not real Google verification)', user.email);
+  saveState();
+  renderNav(); renderPage('dashboard');
+  setTimeout(()=> showToast(T('google_demo_note')), 600);
+}
+function showToastOnLogin(msg){
+  const errBox = document.getElementById('login-error');
+  if(errBox){ errBox.textContent = msg; errBox.style.color='#FFD580'; errBox.style.display='block'; }
+}
+function decodeJwt(token){
+  try{ return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); }
+  catch(e){ return null; }
+}
+function handleGoogleCredential(response){
+  const payload = decodeJwt(response.credential);
+  if(!payload || !payload.email){ showToastOnLogin(T('login_error')); return; }
+  const email = payload.email.toLowerCase();
+  let user = DATA.staff.find(s=>s.email && s.email.toLowerCase()===email);
+  if(!user){
+    user = {id:uid(), name: payload.name || email.split('@')[0], role:'Staff', dept:'Admin', status:'Active', attendance:'Present', email, password:null, viaGoogle:true};
+    DATA.staff.unshift(user);
+    logAudit('Staff added via Google Sign-In', email);
+  }
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  const initials = user.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('avatar-init').textContent = initials;
+  currentUser = user;
+  logAudit('Login via Google', email);
+  saveState();
+  renderNav(); renderPage('dashboard');
+}
+let currentUser = null;
+let currentPage='dashboard';
+function renderNav(){
+  document.getElementById('navmenu').innerHTML = menu.map(m=>`
+    <div class="nav-item ${m.id===currentPage?'active':''}" onclick="renderPage('${m.id}'); closeSidebar();">
+      <span class="ic">${m.ic}</span><span>${T(m.key)}</span></div>`).join('');
+}
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar'), ov = document.getElementById('sb-overlay');
+  if(!sb || !ov) return;
+  sb.classList.toggle('open'); ov.classList.toggle('open');
+}
+function closeSidebar(){
+  const sb = document.getElementById('sidebar'), ov = document.getElementById('sb-overlay');
+  if(!sb || !ov) return;
+  sb.classList.remove('open'); ov.classList.remove('open');
+}
+
+/* ================= pages ================= */
+function renderPage(id){
+  currentPage=id; renderNav();
+  if(id!=='ai'){ const p=document.getElementById('ai-panel'); if(p) p.classList.remove('open'); }
+  const c = document.getElementById('content');
+  if(id==='dashboard') c.innerHTML = dashboardHTML();
+  else if(id==='documents') c.innerHTML = documentsHTML();
+  else if(id==='knowledge') c.innerHTML = knowledgeHTML();
+  else if(id==='tasks') c.innerHTML = tasksHTML();
+  else if(id==='crm') c.innerHTML = crmHTML();
+  else if(id==='payments') c.innerHTML = paymentsHTML();
+  else if(id==='reports') c.innerHTML = reportsHTML();
+  else if(id==='courses') c.innerHTML = coursesHTML();
+  else if(id==='hr') c.innerHTML = hrHTML();
+  else if(id==='content') c.innerHTML = contentHTML();
+  else if(id==='calendar') c.innerHTML = calendarHTML();
+  else if(id==='notifications') c.innerHTML = notificationsHTML();
+  else if(id==='settings') c.innerHTML = settingsHTML();
+  else if(id==='audit') c.innerHTML = auditHTML();
+  else if(id==='ai'){ toggleAI(true); c.innerHTML = aiPageHTML(); }
+  else c.innerHTML = placeholderHTML(menu.find(m=>m.id===id).ic, T(menu.find(m=>m.id===id).key));
+  if(id==='dashboard') setTimeout(drawCharts, 30);
+  if(id==='reports') setTimeout(drawReportCharts, 30);
+  updateNotifBadge();
+}
+function countNotifications(){
+  let n = 0;
+  n += DATA.tasks.filter(t=>t.status!=='Done' && t.priority==='Urgent').length;
+  n += DATA.payments.filter(p=>payStatus(p)!=='Paid').length;
+  n += DATA.leaves.filter(l=>l.status==='Pending').length;
+  n += DATA.content.filter(c=>c.status==='Review').length;
+  n += DATA.leads.filter(l=>['New Lead','Follow-up'].includes(l.status)).length;
+  return n;
+}
+function updateNotifBadge(){
+  const dot = document.getElementById('notif-dot');
+  if(!dot) return;
+  const n = countNotifications();
+  if(n>0){ dot.classList.add('count'); dot.textContent = n>99?'99+':String(n); dot.style.display='flex'; }
+  else{ dot.classList.remove('count'); dot.textContent=''; dot.style.display='none'; }
+}
+function placeholderHTML(ic, label){
+  return `<div class="breadcrumb"><b>${label}</b></div>
+  <div class="page-title"><div><h2>${label}</h2><p>${T('scaffold_sub')}</p></div></div>
+  <div class="placeholder"><div class="ic">${ic}</div><div>${label}${T('scaffold_body')}</div></div>`;
+}
+function aiPageHTML(){
+  return `<div class="breadcrumb"><b>${T('ai')}</b></div>
+  <div class="page-title"><div><h2>${T('ai')}</h2><p>${T('ai_page_desc')}</p></div></div>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px;">${T('ai_try')}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <span class="chip" style="cursor:pointer;" onclick="askAI('Which leads have not been followed up today?')">${T('s1')}</span>
+      <span class="chip" style="cursor:pointer;" onclick="askAI('Which students have not paid yet?')">${T('s2')}</span>
+      <span class="chip" style="cursor:pointer;" onclick="askAI('Generate weekly company report.')">${T('s3')}</span>
+    </div>
+  </div>`;
+}
+
+/* -------- AI Knowledge Search (full-page document + data search) -------- */
+function knowledgeHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('knowledge')}</b></div>
+    <div class="page-title"><div><h2>${T('knowledge')}</h2><p>${T('know_sub')}</p></div></div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; gap:10px;">
+        <input id="know-q" placeholder="${T('know_ph')}" style="flex:1; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; outline:none;" onkeydown="if(event.key==='Enter') knowledgeSearch();">
+        <button class="btn btn-primary" onclick="knowledgeSearch()">🔎 ${T('know_btn')}</button>
+      </div>
+      <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+        <span class="muted" style="font-size:12.5px;">${T('know_examples')}</span>
+        <span class="chip" style="cursor:pointer;" onclick="document.getElementById('know-q').value='Which leads have not been followed up?'; knowledgeSearch();">${T('s1')}</span>
+        <span class="chip" style="cursor:pointer;" onclick="document.getElementById('know-q').value='Which students have not paid yet?'; knowledgeSearch();">${T('s2')}</span>
+        <span class="chip" style="cursor:pointer;" onclick="document.getElementById('know-q').value='company policy'; knowledgeSearch();">Company Policy</span>
+        <span class="chip" style="cursor:pointer;" onclick="document.getElementById('know-q').value='sales SOP'; knowledgeSearch();">SOP</span>
+      </div>
+    </div>
+    <div id="know-results"></div>`;
+}
+async function knowledgeSearch(){
+  const q = (document.getElementById('know-q').value || '').trim();
+  const box = document.getElementById('know-results');
+  if(!q){ box.innerHTML=''; return; }
+
+  // local document search (fast, no API needed for this part)
+  const words = q.split(/\s+/).filter(w=>w.length>1);
+  const docMatches = DATA.documents.filter(d=> words.some(w=>{
+    const wl = w.toLowerCase();
+    return d.name.toLowerCase().includes(wl) || d.category.toLowerCase().includes(wl) || d.dept.toLowerCase().includes(wl);
+  }));
+  const docsHtml = `<div class="card" style="padding:0; margin-top:14px;">
+    <div style="padding:16px 18px 0;"><h3 style="margin:0;">${T('know_docs_found')} (${docMatches.length})</h3></div>
+    ${docMatches.length? `<table style="margin-top:8px;"><thead><tr><th>${T('th_name')}</th><th>${T('th_category')}</th><th>${T('th_dept')}</th><th>${T('th_conf')}</th></tr></thead>
+      <tbody>${docMatches.map(d=>`<tr><td>📄 ${d.name}</td><td>${d.category}</td><td>${d.dept}</td><td><span class="badge b-blue">${d.conf}</span></td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="placeholder" style="border:none;">${T('know_no_results')}</div></div>`}`;
+
+  box.innerHTML = `<div class="card" style="margin-bottom:0;">
+    <p class="muted" style="margin:0 0 6px;">✦ ${T('know_answer')}</p>
+    <div id="know-answer-text" style="font-size:14px;"><span class="thinking-dots">●</span><span class="thinking-dots">●</span><span class="thinking-dots">●</span></div>
+  </div>${docsHtml}`;
+
+  try{
+    const answer = await callAI(q);
+    const el = document.getElementById('know-answer-text');
+    if(el) el.innerHTML = answer? mdToHtml(answer) : T('know_no_results');
+  }catch(e){
+    console.error('Knowledge search AI call failed', e);
+    const el = document.getElementById('know-answer-text');
+    if(el) el.innerHTML = T('ai_error');
+  }
+}
+
+/* -------- dashboard (derived from live data) -------- */
+function dashboardHTML(){
+  const leadsToday = DATA.leads.length;
+  const paid = DATA.leads.filter(l=>l.status==='Paid').length;
+  const overdueTasks = DATA.tasks.filter(t=>t.status!=='Done' && t.priority==='Urgent').length;
+  const docsCount = DATA.documents.length;
+  const conv = Math.round((paid / Math.max(DATA.leads.length,1)) * 100);
+  const totalRevenue = DATA.payments.reduce((s,p)=>s+p.paid,0);
+  const unpaidPayments = DATA.payments.filter(p=>payStatus(p)!=='Paid').length;
+  const kpis = [
+    {lbl:T('leads_today'), val:String(leadsToday), trend:'live', up:true, ic:'🧲', col:'linear-gradient(135deg,#3B6BFF,#06B6D4)'},
+    {lbl:T('conversion'), val:conv+'%', trend:'from CRM data', up:true, ic:'🎯', col:'linear-gradient(135deg,#7C6CF6,#3B6BFF)'},
+    {lbl:T('students_active'), val:String(DATA.leads.filter(l=>l.status==='Studying').length), trend:'enrolled', up:true, ic:'🎓', col:'linear-gradient(135deg,#12B76A,#06B6D4)'},
+    {lbl:T('revenue'), val:'$'+totalRevenue.toLocaleString(), trend:'from payments module', up:true, ic:'💰', col:'linear-gradient(135deg,#F79009,#F04438)'},
+    {lbl:T('unpaid'), val:String(unpaidPayments), trend:'needs reminders', up:false, ic:'⚠️', col:'linear-gradient(135deg,#F04438,#F79009)'},
+    {lbl:T('overdue'), val:String(overdueTasks), trend:'urgent priority', up:false, ic:'⏰', col:'linear-gradient(135deg,#F04438,#7C6CF6)'},
+    {lbl:T('docs_uploaded'), val:String(docsCount), trend:'total on file', up:true, ic:'📁', col:'linear-gradient(135deg,#3B6BFF,#7C6CF6)'},
+    {lbl:T('ai_alerts'), val:'5', trend:'review suggested', up:false, ic:'✦', col:'linear-gradient(135deg,#06B6D4,#7C6CF6)'},
+  ];
+  const L = dict[lang];
+  const insights = [
+    {c:'#3B6BFF', t:L.insight1},
+    {c:'#12B76A', t:L.insight2},
+    {c:'#F04438', t:L.insight3(overdueTasks)},
+    {c:'#F79009', t:L.insight4(unpaidPayments)},
+    {c:'#7C6CF6', t:L.insight5},
+  ];
+  return `
+    <div class="breadcrumb"><b>${T('dashboard')}</b></div>
+    <div class="page-title"><div><h2>${T('overview')}</h2><p>${T('overview_sub')}</p></div></div>
+    <div class="grid-cards">
+      ${kpis.map(k=>`<div class="card kpi"><div class="kpi-top"><div class="ic" style="background:${k.col}">${k.ic}</div></div>
+        <div class="val">${k.val}</div><div class="lbl">${k.lbl}</div><div class="trend ${k.up?'up':'down'}">${k.up?'▲':'▼'} ${k.trend}</div></div>`).join('')}
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>${T('lead_growth')}</h3><p class="muted">${T('lead_growth_sub')}</p><div id="chart-leads"></div></div>
+      <div class="card"><h3>${T('revenue_chart')}</h3><p class="muted">${T('revenue_chart_sub')}</p><div id="chart-revenue"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>${T('recent_activity')}</h3><p class="muted">Across all connected modules</p>
+        ${DATA.tasks.slice(-5).reverse().map(t=>`<div class="insight"><div style="flex:1;"><b>${t.dept}</b> — ${t.title} <span class="badge b-blue" style="margin-left:6px;">${t.status}</span></div></div>`).join('')}
+      </div>
+      <div class="card"><h3>✦ ${T('ai_insights')}</h3><p class="muted">${T('ai_insights_sub')}</p>
+        ${insights.map(i=>`<div class="insight"><span class="b" style="background:${i.c}"></span><span>${i.t}</span></div>`).join('')}
+      </div>
+    </div>`;
+}
+/* -------- Dependency-free SVG charts (no CDN, always work offline) -------- */
+function svgLineChart(labels, data, color){
+  const w=400,h=140,pad=24;
+  const max = Math.max(...data), min = Math.min(0,...data);
+  const range = (max-min)||1;
+  const stepX = data.length>1 ? (w-2*pad)/(data.length-1) : 0;
+  const points = data.map((d,i)=>[pad+i*stepX, h-pad-((d-min)/range)*(h-2*pad)]);
+  const pathD = points.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaD = pathD + ` L${points[points.length-1][0].toFixed(1)},${h-pad} L${points[0][0].toFixed(1)},${h-pad} Z`;
+  const grid = [0,1,2,3].map(i=>{ const y=pad+i*(h-2*pad)/3; return `<line x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`; }).join('');
+  const lbls = labels.map((l,i)=>`<text x="${points[i][0].toFixed(1)}" y="${h-4}" font-size="9" fill="var(--text-dim)" text-anchor="middle">${l}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:150px; display:block;">${grid}
+    <path d="${areaD}" fill="${color}" fill-opacity="0.12"/>
+    <path d="${pathD}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${lbls}</svg>`;
+}
+function svgBarChart(labels, data, colors){
+  const w=400,h=140,pad=22,gap=12;
+  const max = Math.max(...data)||1;
+  const barW = (w-2*pad-gap*(data.length-1))/data.length;
+  const bars = data.map((d,i)=>{
+    const barH = Math.max(2,(d/max)*(h-2*pad-16));
+    const x = pad+i*(barW+gap), y = h-pad-barH;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(2,barW).toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${colors[i%colors.length]}"/>`;
+  }).join('');
+  const lbls = labels.map((l,i)=>{ const x=pad+i*(barW+gap)+barW/2; return `<text x="${x.toFixed(1)}" y="${h-4}" font-size="8" fill="var(--text-dim)" text-anchor="middle">${(l.length>9?l.slice(0,8)+'…':l)}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:150px; display:block;">${bars}${lbls}</svg>`;
+}
+function svgDoughnut(labels, data, colors){
+  const total = data.reduce((s,d)=>s+d,0)||1;
+  const cx=70,cy=70,r=55,ir=32; let angle=-90;
+  const segs = data.map((d,i)=>{
+    const frac=d/total, start=angle, end=angle+frac*360; angle=end;
+    const large = (end-start)>180?1:0;
+    const toXY=(a,rad)=>[cx+rad*Math.cos(a*Math.PI/180), cy+rad*Math.sin(a*Math.PI/180)];
+    const [x1,y1]=toXY(start,r), [x2,y2]=toXY(end,r), [x3,y3]=toXY(end,ir), [x4,y4]=toXY(start,ir);
+    return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${ir},${ir} 0 ${large} 0 ${x4.toFixed(1)},${y4.toFixed(1)} Z" fill="${colors[i%colors.length]}"/>`;
+  }).join('');
+  const legend = labels.map((l,i)=>`<div style="display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-dim); margin-bottom:5px;"><span style="width:9px; height:9px; border-radius:2px; background:${colors[i%colors.length]}; flex:none;"></span>${l} (${data[i]})</div>`).join('');
+  return `<div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+    <svg viewBox="0 0 140 140" style="width:140px; height:140px; flex:none;">${segs}</svg>
+    <div style="flex:1; min-width:120px;">${legend}</div></div>`;
+}
+function drawCharts(){
+  const leadsEl = document.getElementById('chart-leads'), revEl = document.getElementById('chart-revenue');
+  if(!leadsEl || !revEl) return;
+  leadsEl.innerHTML = svgLineChart(['W1','W2','W3','W4','W5','W6','W7','W8'], [42,38,55,61,58,70,66,79], '#3B6BFF');
+  revEl.innerHTML = svgBarChart(['Track C: MSMEs','Track A: Foundations','Track E: Content','Track F: Data','Track D: Teachers'], [9800,7600,5400,3200,2420], ['#3B6BFF','#06B6D4','#7C6CF6','#F79009','#12B76A']);
+}
+
+/* -------- Documents (real CRUD) -------- */
+function documentsHTML(){
+  const badge = c => c==='Confidential'?'b-red': c==='Admin Only'?'b-purple': c==='Manager Only'?'b-orange': c==='Department Only'?'b-blue':'b-green';
+  return `
+    <div class="breadcrumb"><b>${T('documents')}</b></div>
+    <div class="page-title"><div><h2>${T('documents')}</h2><p>${T('doc_sub')}</p></div></div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openDocModal()">${T('btn_upload_doc')}</button></div>
+    <div class="card" style="padding:0;">
+      <table><thead><tr><th>${T('th_name')}</th><th>${T('th_category')}</th><th>${T('th_dept')}</th><th>${T('th_conf')}</th><th>${T('th_uploader')}</th><th>${T('th_date')}</th><th></th></tr></thead>
+      <tbody>${DATA.documents.map(r=>`<tr>
+        <td>📄 ${r.name}${r.content?'':` <span style="font-size:10px; color:var(--text-dim);">(${T('no_content')})</span>`}</td><td>${r.category}</td><td>${r.dept}</td>
+        <td><span class="badge ${badge(r.conf)}">${r.conf}</span></td>
+        <td>${r.uploader}</td><td style="color:var(--text-dim)">${r.date}</td>
+        <td style="white-space:nowrap;">
+          ${r.content? `<button class="btn btn-icon" onclick="viewDoc('${r.id}')">${T('btn_view')}</button>` : ''}
+          <button class="btn btn-danger btn-icon" onclick="deleteDoc('${r.id}')">${T('btn_delete')}</button>
+        </td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+function openDocModal(){
+  const cats = ['Company Policy','HR Document','Accounting Document','Marketing Document','Sales Document','Course Material','Contract','Internal Report','SOP / Process Document'];
+  const confs = ['Public Internal','Department Only','Manager Only','Admin Only','Confidential','Highly Confidential'];
+  const depts = ['Management','Sales','Marketing','Training','Accounting','HR','IT','Admin'];
+  openModal(`
+    <h3>${T('modal_upload_title')}</h3>
+    <div class="mfield"><label>${T('fld_file')}</label><input type="file" id="f-file"><div class="muted" style="font-size:11px; margin-top:4px;">${T('file_size_hint')}</div></div>
+    <div class="mfield"><label>${T('fld_category')}</label><select id="f-cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_dept')}</label><select id="f-dept">${depts.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_conf')}</label><select id="f-conf">${confs.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveDoc()">${T('btn_save')}</button></div>
+  `);
+}
+function saveDoc(){
+  const fileInput = document.getElementById('f-file');
+  const file = fileInput.files[0];
+  const category = document.getElementById('f-cat').value;
+  const dept = document.getElementById('f-dept').value;
+  const conf = document.getElementById('f-conf').value;
+  const finish = (name, content, mime)=>{
+    DATA.documents.unshift({id:uid(), name, category, dept, conf, uploader:'You', date:new Date().toISOString().slice(0,10), content: content||null, mime: mime||null});
+    logAudit('Document uploaded', name);
+    saveState(); closeModal(); renderPage('documents'); showToast('Document added');
+  };
+  if(!file){ finish('Untitled Document ' + (DATA.documents.length+1) + '.pdf', null, null); return; }
+  const MAX_SIZE = 800*1024; // keep the shared data blob healthy — real deployments would use real file storage (S3 etc.)
+  if(file.size > MAX_SIZE){ showToast(T('file_too_large')); finish(file.name, null, null); return; }
+  const reader = new FileReader();
+  reader.onload = ()=> finish(file.name, reader.result, file.type);
+  reader.onerror = ()=> finish(file.name, null, null);
+  reader.readAsDataURL(file);
+}
+function viewDoc(id){
+  const d = DATA.documents.find(x=>x.id===id);
+  if(!d) return;
+  if(!d.content){ showToast(T('no_file_content')); return; }
+  logAudit('Document viewed', d.name);
+  const isImage = d.mime && d.mime.startsWith('image/');
+  const isPdf = d.mime === 'application/pdf';
+  let preview;
+  if(isImage){
+    preview = `<img src="${d.content}" style="max-width:100%; border-radius:10px; display:block; margin:0 auto;">`;
+  } else if(isPdf){
+    preview = `<iframe src="${d.content}" style="width:100%; height:60vh; border:1px solid var(--border); border-radius:10px;"></iframe>`;
+  } else {
+    preview = `<p class="muted">${T('preview_unavailable')}</p>`;
+  }
+  openModal(`
+    <h3>📄 ${d.name}</h3>
+    <div style="margin:12px 0;">${preview}</div>
+    <div class="modal-actions">
+      <a href="${d.content}" download="${d.name}" class="btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">${T('btn_download')}</a>
+      <button class="btn" onclick="closeModal()">${T('btn_cancel')}</button>
+    </div>
+  `);
+}
+function deleteDoc(id){ const d=DATA.documents.find(x=>x.id===id); DATA.documents = DATA.documents.filter(d=>d.id!==id); if(d) logAudit('Document deleted', d.name); saveState(); renderPage('documents'); showToast('Document deleted'); }
+
+/* -------- Tasks (real CRUD, kanban move) -------- */
+const TASK_COLS = ['To Do','Doing','Review','Done'];
+function tasksHTML(){
+  const pcol = p => p==='Urgent'?'b-red':p==='High'?'b-orange':p==='Medium'?'b-blue':'b-gray';
+  return `
+    <div class="breadcrumb"><b>${T('tasks')}</b></div>
+    <div class="page-title"><div><h2>${T('tasks')}</h2><p>${T('tasks_sub')}</p></div></div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openTaskModal()">${T('btn_new_task')}</button></div>
+    <div class="kanban">
+      ${TASK_COLS.map(col=>{
+        const items = DATA.tasks.filter(t=>t.status===col);
+        return `<div class="kcol"><h4><span>${SV(col)}</span><span>${items.length}</span></h4>
+          ${items.map(it=>{
+            const ci = TASK_COLS.indexOf(col);
+            return `<div class="ktask">
+              <div class="t">${it.title}</div>
+              <div class="meta"><span>${it.dept}</span><span class="badge ${pcol(it.priority)}">${SV(it.priority)}</span></div>
+              <div class="kctrl">
+                ${ci>0? `<button onclick="moveTask('${it.id}',-1)">${T('btn_back')}</button>`:'<span></span>'}
+                ${ci<TASK_COLS.length-1? `<button onclick="moveTask('${it.id}',1)">${T('btn_next')}</button>`:'<span></span>'}
+                <button onclick="deleteTask('${it.id}')" style="color:#F04438;">✕</button>
+              </div></div>`;
+          }).join('') || `<div style="color:var(--text-dim); font-size:12px; padding:8px;">${T('no_tasks')}</div>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function openTaskModal(){
+  openModal(`
+    <h3>${T('modal_new_task')}</h3>
+    <div class="mfield"><label>${T('fld_title')}</label><input id="t-title" placeholder="${T('fld_title_ph')}"></div>
+    <div class="mfield"><label>${T('fld_dept')}</label><select id="t-dept">${['Sales','Marketing','Training','Accounting','HR','Manager','IT'].map(d=>`<option>${d}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_priority')}</label><select id="t-pri">${['Low','Medium','High','Urgent'].map(d=>`<option value="${d}">${SV(d)}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_status')}</label><select id="t-status">${TASK_COLS.map(d=>`<option value="${d}">${SV(d)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveTask()">${T('btn_create')}</button></div>
+  `);
+}
+function saveTask(){
+  const title = document.getElementById('t-title').value.trim();
+  if(!title){ showToast('Please enter a title'); return; }
+  DATA.tasks.push({id:uid(), title, dept:document.getElementById('t-dept').value, priority:document.getElementById('t-pri').value, status:document.getElementById('t-status').value});
+  logAudit('Task created', title);
+  saveState(); closeModal(); renderPage('tasks'); showToast('Task created');
+}
+function moveTask(id, dir){
+  const t = DATA.tasks.find(x=>x.id===id); if(!t) return;
+  const i = TASK_COLS.indexOf(t.status); const ni = Math.min(TASK_COLS.length-1, Math.max(0, i+dir));
+  t.status = TASK_COLS[ni]; saveState(); renderPage('tasks');
+}
+function deleteTask(id){ const t=DATA.tasks.find(x=>x.id===id); DATA.tasks = DATA.tasks.filter(t=>t.id!==id); if(t) logAudit('Task deleted', t.title); saveState(); renderPage('tasks'); showToast('Task removed'); }
+
+/* -------- CRM (real CRUD, inline status change) -------- */
+const CRM_STATUSES = ['New Lead','Contacted','Follow-up','Interested','Payment Pending','Paid','Studying','Completed','Lost','Not Interested'];
+function crmHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('crm')}</b></div>
+    <div class="page-title"><div><h2>${T('crm')}</h2><p>${T('crm_sub')}</p></div></div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openLeadModal()">${T('btn_add_lead')}</button></div>
+    <div class="card" style="padding:0;">
+      <table><thead><tr><th>${T('th_name')}</th><th>${T('th_course')}</th><th>${T('th_source')}</th><th>${T('th_owner')}</th><th>${T('th_status')}</th><th>${T('th_next')}</th><th></th></tr></thead>
+      <tbody>${DATA.leads.map(r=>`<tr>
+        <td>${r.name}</td><td>${r.course}</td><td>${r.source}</td><td>${r.owner}</td>
+        <td>${statusSelect(r.id, r.status)}</td>
+        <td style="color:var(--text-dim)">${r.next}</td>
+        <td><button class="btn btn-danger btn-icon" onclick="deleteLead('${r.id}')">${T('btn_delete')}</button></td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+function statusColor(s){ return s==='Paid'?'b-green':s==='Studying'||s==='Completed'?'b-blue':s==='Payment Pending'?'b-orange':s==='Follow-up'||s==='Interested'?'b-purple':s==='Lost'||s==='Not Interested'?'b-red':'b-gray'; }
+function statusSelect(id, current){
+  return `<select class="badge ${statusColor(current)}" onchange="updateLeadStatus('${id}', this.value)">
+    ${CRM_STATUSES.map(s=>`<option value="${s}" ${s===current?'selected':''}>${SV(s)}</option>`).join('')}</select>`;
+}
+function updateLeadStatus(id, val){ const l = DATA.leads.find(x=>x.id===id); if(l){ logAudit('Lead status changed', l.name+': '+l.status+' → '+val); l.status = val; saveState(); renderPage('crm'); showToast('Status updated'); } }
+function openLeadModal(){
+  openModal(`
+    <h3>${T('modal_add_lead')}</h3>
+    <div class="mfield"><label>${T('fld_fullname')}</label><input id="l-name" placeholder="e.g. Sok Panha"></div>
+    <div class="mfield"><label>${T('th_course')}</label><input id="l-course" placeholder="e.g. AI for Marketing"></div>
+    <div class="mfield"><label>${T('fld_source')}</label><select id="l-source">${['Facebook','TikTok','YouTube','Website','Telegram','Referral','Walk-in','Event','Ads','Other'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_owner')}</label><input id="l-owner" placeholder="e.g. Vibol"></div>
+    <div class="mfield"><label>${T('th_status')}</label><select id="l-status">${CRM_STATUSES.map(s=>`<option value="${s}">${SV(s)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveLead()">${T('btn_add')}</button></div>
+  `);
+}
+function saveLead(){
+  const name = document.getElementById('l-name').value.trim();
+  if(!name){ showToast('Please enter a name'); return; }
+  DATA.leads.unshift({id:uid(), name, course:document.getElementById('l-course').value||'—', source:document.getElementById('l-source').value,
+    owner:document.getElementById('l-owner').value||'Unassigned', status:document.getElementById('l-status').value, next:new Date().toISOString().slice(0,10)});
+  logAudit('Lead added', name);
+  saveState(); closeModal(); renderPage('crm'); showToast('Lead added');
+}
+function deleteLead(id){ const l=DATA.leads.find(x=>x.id===id); DATA.leads = DATA.leads.filter(l=>l.id!==id); if(l) logAudit('Lead deleted', l.name); saveState(); renderPage('crm'); showToast('Lead deleted'); }
+
+/* -------- Payments (real CRUD) -------- */
+function payStatus(p){ if(p.paid<=0) return 'Unpaid'; if(p.paid<p.total) return 'Partial'; return 'Paid'; }
+function payBadge(s){ return s==='Paid'?'b-green':s==='Partial'?'b-orange':'b-red'; }
+function paymentsHTML(){
+  const totalRevenue = DATA.payments.reduce((s,p)=>s+p.paid,0);
+  const outstanding = DATA.payments.reduce((s,p)=>s+(p.total-p.paid),0);
+  const unpaidCount = DATA.payments.filter(p=>payStatus(p)!=='Paid').length;
+  return `
+    <div class="breadcrumb"><b>${T('payments')}</b></div>
+    <div class="page-title"><div><h2>${T('payments')}</h2><p>${T('pay_sub')}</p></div></div>
+    <div class="grid-cards" style="grid-template-columns:repeat(3,1fr);">
+      <div class="card kpi"><div class="kpi-top"><div class="ic" style="background:linear-gradient(135deg,#12B76A,#06B6D4)">💰</div></div>
+        <div class="val">$${totalRevenue.toLocaleString()}</div><div class="lbl">${T('kpi_collected')}</div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="ic" style="background:linear-gradient(135deg,#F79009,#F04438)">⏳</div></div>
+        <div class="val">$${outstanding.toLocaleString()}</div><div class="lbl">${T('kpi_outstanding')}</div></div>
+      <div class="card kpi"><div class="kpi-top"><div class="ic" style="background:linear-gradient(135deg,#F04438,#7C6CF6)">⚠️</div></div>
+        <div class="val">${unpaidCount}</div><div class="lbl">${T('kpi_unpaid_students')}</div></div>
+    </div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openPaymentModal()">${T('btn_record_payment')}</button></div>
+    <div class="card" style="padding:0;">
+      <table><thead><tr><th>${T('th_student')}</th><th>${T('th_course')}</th><th>${T('th_total')}</th><th>${T('th_paid')}</th><th>${T('th_remaining')}</th><th>${T('th_status')}</th><th>${T('th_method')}</th><th>${T('th_date')}</th><th></th></tr></thead>
+      <tbody>${DATA.payments.map(p=>{ const st = payStatus(p);
+        return `<tr>
+          <td>${p.student}</td><td>${p.course}</td><td>$${p.total}</td><td>$${p.paid}</td><td>$${p.total-p.paid}</td>
+          <td><span class="badge ${payBadge(st)}">${SV(st)}</span></td><td>${p.method}</td>
+          <td style="color:var(--text-dim)">${p.date}</td>
+          <td><button class="btn btn-danger btn-icon" onclick="deletePayment('${p.id}')">${T('btn_delete')}</button></td>
+        </tr>`; }).join('')}</tbody></table>
+    </div>`;
+}
+function openPaymentModal(){
+  const names = DATA.leads.map(l=>l.name);
+  openModal(`
+    <h3>${T('modal_record_payment')}</h3>
+    <div class="mfield"><label>${T('th_student')}</label><input id="p-student" list="p-students" placeholder="e.g. Ly Sreymom"><datalist id="p-students">${names.map(n=>`<option value="${n}">`).join('')}</datalist></div>
+    <div class="mfield"><label>${T('th_course')}</label><input id="p-course" placeholder="e.g. AI for Marketing"></div>
+    <div class="mfield"><label>${T('fld_total_price')}</label><input id="p-total" type="number" value="200"></div>
+    <div class="mfield"><label>${T('fld_paid_now')}</label><input id="p-paid" type="number" value="200"></div>
+    <div class="mfield"><label>${T('fld_method')}</label><select id="p-method">${['Cash','ABA','ACLEDA','Wing','Bank transfer','Other'].map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="savePayment()">${T('btn_save')}</button></div>
+  `);
+}
+function savePayment(){
+  const student = document.getElementById('p-student').value.trim();
+  if(!student){ showToast('Please enter a student name'); return; }
+  const total = parseFloat(document.getElementById('p-total').value)||0;
+  const paid = parseFloat(document.getElementById('p-paid').value)||0;
+  DATA.payments.unshift({id:uid(), student, course:document.getElementById('p-course').value||'—', total, paid,
+    method:document.getElementById('p-method').value, date:new Date().toISOString().slice(0,10), staff:'You'});
+  logAudit('Payment recorded', student+' — $'+paid+' of $'+total);
+  saveState(); closeModal(); renderPage('payments'); showToast('Payment recorded');
+}
+function deletePayment(id){ const p=DATA.payments.find(x=>x.id===id); DATA.payments = DATA.payments.filter(p=>p.id!==id); if(p) logAudit('Payment record deleted', p.student); saveState(); renderPage('payments'); showToast('Payment record deleted'); }
+
+/* -------- Reports (derived, read-only) -------- */
+function reportsHTML(){
+  const totalRevenue = DATA.payments.reduce((s,p)=>s+p.paid,0);
+  const byStatus = {};
+  CRM_STATUSES.forEach(s=>byStatus[s]=0);
+  DATA.leads.forEach(l=>{ byStatus[l.status]=(byStatus[l.status]||0)+1; });
+  const taskByStatus = {}; TASK_COLS.forEach(c=>taskByStatus[c]=0);
+  DATA.tasks.forEach(t=>{ taskByStatus[t.status]=(taskByStatus[t.status]||0)+1; });
+  const conv = Math.round((DATA.leads.filter(l=>l.status==='Paid').length / Math.max(DATA.leads.length,1))*100);
+  const openTasks = DATA.tasks.filter(t=>t.status!=='Done').length;
+  const urgentOpen = DATA.tasks.filter(t=>t.priority==='Urgent'&&t.status!=='Done').length;
+  const unpaidN = DATA.payments.filter(p=>payStatus(p)!=='Paid').length;
+  const L = dict[lang];
+  return `
+    <div class="breadcrumb"><b>${T('reports')}</b></div>
+    <div class="page-title"><div><h2>${T('reports')}</h2><p>${T('reports_sub')}</p></div></div>
+    <div class="grid-2">
+      <div class="card"><h3>${T('pipeline_title')}</h3><p class="muted">${T('pipeline_sub')}</p><div id="chart-pipeline"></div></div>
+      <div class="card"><h3>${T('task_status_title')}</h3><p class="muted">${T('task_status_sub')}</p><div id="chart-taskstatus"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>${T('ai_summary')}</h3><p class="muted">${T('ai_summary_sub')}</p>
+        <div class="insight"><span class="b" style="background:#3B6BFF"></span><span>${L.rpt_ai1(DATA.leads.length, conv)}</span></div>
+        <div class="insight"><span class="b" style="background:#12B76A"></span><span>${L.rpt_ai2(totalRevenue.toLocaleString())}</span></div>
+        <div class="insight"><span class="b" style="background:#F04438"></span><span>${L.rpt_ai3(openTasks, urgentOpen)}</span></div>
+        <div class="insight"><span class="b" style="background:#F79009"></span><span>${L.rpt_ai4(unpaidN)}</span></div>
+      </div>
+      <div class="card" style="padding:0;">
+        <table><thead><tr><th>${T('metric')}</th><th>${T('value')}</th></tr></thead>
+        <tbody>
+          <tr><td>${T('m_total_leads')}</td><td>${DATA.leads.length}</td></tr>
+          <tr><td>${T('m_paid_students')}</td><td>${DATA.leads.filter(l=>l.status==='Paid').length}</td></tr>
+          <tr><td>${T('m_total_tasks')}</td><td>${DATA.tasks.length}</td></tr>
+          <tr><td>${T('m_total_docs')}</td><td>${DATA.documents.length}</td></tr>
+          <tr><td>${T('m_total_revenue')}</td><td>$${totalRevenue.toLocaleString()}</td></tr>
+        </tbody></table>
+      </div>
+    </div>`;
+}
+function drawReportCharts(){
+  const pEl = document.getElementById('chart-pipeline'), tEl = document.getElementById('chart-taskstatus');
+  if(!pEl || !tEl) return;
+  const pdata = {}; CRM_STATUSES.forEach(s=>pdata[s]=0); DATA.leads.forEach(l=>pdata[l.status]++);
+  const pLabels = Object.keys(pdata).filter(k=>pdata[k]>0).map(SV);
+  const pValues = Object.keys(pdata).filter(k=>pdata[k]>0).map(k=>pdata[k]);
+  pEl.innerHTML = svgDoughnut(pLabels, pValues, ['#3B6BFF','#06B6D4','#7C6CF6','#F79009','#12B76A','#F04438','#5B6B8C','#1E4FD8','#93A2CC','#0B1B3A']);
+  const tdata = {}; TASK_COLS.forEach(c=>tdata[c]=0); DATA.tasks.forEach(t=>tdata[t.status]++);
+  tEl.innerHTML = svgBarChart(TASK_COLS.map(SV), TASK_COLS.map(c=>tdata[c]), ['#93A2CC','#3B6BFF','#F79009','#12B76A']);
+}
+
+/* -------- Courses & Classes (real CRUD) -------- */
+function coursesHTML(){
+  const statBadge = s=> s==='Active'?'b-green':s==='Draft'?'b-gray':'b-orange';
+  return `
+    <div class="breadcrumb"><b>${T('courses')}</b></div>
+    <div class="page-title"><div><h2>${T('courses')}</h2><p>${T('courses_sub')}</p></div></div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openCourseModal()">${T('btn_new_course')}</button></div>
+    <div class="grid-cards" style="grid-template-columns:repeat(3,1fr);">
+      ${DATA.courses.map(c=>`
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <h3 style="margin:0;">${c.title}</h3>
+            <span class="badge ${statBadge(c.status)}">${SV(c.status)}</span>
+          </div>
+          <p class="muted" style="margin:6px 0 12px;">${c.category} · ${SV(c.level)}</p>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim); margin-bottom:12px;">
+            <span>💲 $${c.price}</span><span>🧑‍🏫 ${c.teacher}</span><span>🏫 ${c.classCount}</span>
+          </div>
+          <button class="btn btn-danger btn-icon" onclick="deleteCourse('${c.id}')">${T('btn_delete')}</button>
+        </div>`).join('')}
+    </div>`;
+}
+function openCourseModal(){
+  openModal(`
+    <h3>${T('modal_new_course')}</h3>
+    <div class="mfield"><label>${T('fld_course_title')}</label><input id="c-title" placeholder="e.g. AI for Company Workflow"></div>
+    <div class="mfield"><label>${T('fld_category')}</label><input id="c-cat" placeholder="e.g. Business Automation"></div>
+    <div class="mfield"><label>${T('fld_price')}</label><input id="c-price" type="number" value="250"></div>
+    <div class="mfield"><label>${T('fld_level')}</label><select id="c-level">${['Beginner','Intermediate','Advanced'].map(l=>`<option value="${l}">${SV(l)}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_teacher')}</label><input id="c-teacher" placeholder="e.g. Panha"></div>
+    <div class="mfield"><label>${T('fld_status')}</label><select id="c-status">${['Draft','Active','Archived'].map(l=>`<option value="${l}">${SV(l)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveCourse()">${T('btn_create')}</button></div>
+  `);
+}
+function saveCourse(){
+  const title = document.getElementById('c-title').value.trim();
+  if(!title){ showToast('Please enter a course title'); return; }
+  DATA.courses.unshift({id:uid(), title, category:document.getElementById('c-cat').value||'General',
+    price:parseFloat(document.getElementById('c-price').value)||0, level:document.getElementById('c-level').value,
+    teacher:document.getElementById('c-teacher').value||'Unassigned', status:document.getElementById('c-status').value, classCount:0});
+  logAudit('Course created', title);
+  saveState(); closeModal(); renderPage('courses'); showToast('Course created');
+}
+function deleteCourse(id){ const c=DATA.courses.find(x=>x.id===id); DATA.courses = DATA.courses.filter(c=>c.id!==id); if(c) logAudit('Course deleted', c.title); saveState(); renderPage('courses'); showToast('Course deleted'); }
+
+/* -------- Staff & HR (real CRUD + leave workflow) -------- */
+function attBadge(a){ return a==='Present'?'b-green':a==='Late'?'b-orange':'b-red'; }
+function leaveBadge(s){ return s==='Approved'?'b-green':s==='Rejected'?'b-red':'b-orange'; }
+const ATTENDANCE_LIST = ['Present','Late','Absent'];
+function attendanceSelect(id, current){
+  return `<select class="badge ${attBadge(current)}" onchange="updateAttendance('${id}', this.value)">
+    ${ATTENDANCE_LIST.map(a=>`<option value="${a}" ${a===current?'selected':''}>${SV(a)}</option>`).join('')}</select>`;
+}
+function updateAttendance(id, val){ const s = DATA.staff.find(x=>x.id===id); if(s){ logAudit('Attendance updated', s.name+': '+s.attendance+' → '+val); s.attendance = val; saveState(); renderPage('hr'); showToast('Attendance updated'); } }
+function hrHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('hr')}</b></div>
+    <div class="page-title"><div><h2>${T('hr')}</h2><p>${T('hr_sub')}</p></div></div>
+    <div class="toolbar"><div style="flex:1;"></div><button class="btn btn-primary" onclick="openStaffModal()">${T('btn_add_staff')}</button></div>
+    <div class="card" style="padding:0; margin-bottom:20px;">
+      <table><thead><tr><th>${T('th_name')}</th><th>${T('th_role')}</th><th>${T('th_dept')}</th><th>${T('fld_email')}</th><th>${T('th_attendance')}</th><th></th></tr></thead>
+      <tbody>${DATA.staff.map(s=>`<tr>
+        <td>${s.name}</td><td>${s.role}</td><td>${s.dept}</td>
+        <td style="font-size:11.5px; color:${s.email?'var(--text)':'var(--text-dim)'};">${s.email || T('no_login')}</td>
+        <td>${attendanceSelect(s.id, s.attendance)}</td>
+        <td><button class="btn btn-danger btn-icon" onclick="deleteStaff('${s.id}')">${T('btn_delete')}</button></td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+    <div class="toolbar"><h3 style="margin:0;">${T('leave_requests')}</h3><div style="flex:1;"></div><button class="btn btn-primary" onclick="openLeaveModal()">${T('btn_request_leave')}</button></div>
+    <div class="card" style="padding:0;">
+      <table><thead><tr><th>${T('th_staff')}</th><th>${T('th_type')}</th><th>${T('th_from')}</th><th>${T('th_to')}</th><th>${T('th_status')}</th><th></th></tr></thead>
+      <tbody>${DATA.leaves.map(l=>`<tr>
+        <td>${l.staff}</td><td>${SV(l.type)}</td><td>${l.from}</td><td>${l.to}</td>
+        <td><span class="badge ${leaveBadge(l.status)}">${SV(l.status)}</span></td>
+        <td style="white-space:nowrap;">
+          ${l.status==='Pending'? `<button class="btn btn-icon" onclick="setLeaveStatus('${l.id}','Approved')">${T('btn_approve')}</button> <button class="btn btn-icon" onclick="setLeaveStatus('${l.id}','Rejected')">${T('btn_reject')}</button>` : ''}
+        </td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+function openStaffModal(){
+  openModal(`
+    <h3>${T('modal_add_staff')}</h3>
+    <div class="mfield"><label>${T('fld_fullname')}</label><input id="s-name" placeholder="e.g. Sok Panha" oninput="autoFillStaffCredentials()"></div>
+    <div class="mfield"><label>${T('fld_email')}</label><input id="s-email" type="email" placeholder="e.g. panha@dgacademy.edu.kh"><div class="muted" style="font-size:11px; margin-top:4px;">${T('autofill_hint')}</div></div>
+    <div class="mfield"><label>${T('fld_password')}</label><input id="s-pass" type="text" placeholder="${T('fld_password_ph')}"></div>
+    <div class="mfield"><label>${T('th_role')}</label><select id="s-role">${['Super Admin','Admin','Manager','Teacher','Sales','Marketing','Accounting','HR','Staff'].map(r=>`<option>${r}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('fld_dept')}</label><select id="s-dept">${['Management','Sales','Marketing','Training','Accounting','HR','IT','Admin'].map(d=>`<option>${d}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('th_attendance')}</label><select id="s-att">${ATTENDANCE_LIST.map(a=>`<option value="${a}">${SV(a)}</option>`).join('')}</select></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveStaff()">${T('btn_add')}</button></div>
+  `);
+}
+function slugifyNamePart(s){
+  const ascii = (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return ascii || (s||'').toLowerCase().replace(/\s+/g,''); // fallback keeps non-Latin (e.g. Khmer) names usable too
+}
+function autoFillStaffCredentials(){
+  const nameField = document.getElementById('s-name');
+  const emailField = document.getElementById('s-email');
+  const passField = document.getElementById('s-pass');
+  if(!nameField || !emailField || !passField) return;
+  const name = nameField.value.trim();
+  if(!name) return;
+  const parts = name.split(/\s+/).map(slugifyNamePart).filter(Boolean);
+  if(!parts.length) return;
+  emailField.value = parts.join('.') + '@dgacademy.edu.kh';
+  passField.value = parts.join('') + '123';
+}
+function saveStaff(){
+  const name = document.getElementById('s-name').value.trim();
+  if(!name){ showToast('Please enter a name'); return; }
+  const email = document.getElementById('s-email').value.trim().toLowerCase();
+  if(email && DATA.staff.some(s=>s.email && s.email.toLowerCase()===email)){ showToast(T('email_taken')); return; }
+  const password = document.getElementById('s-pass').value || Math.random().toString(36).slice(2,8);
+  DATA.staff.unshift({id:uid(), name, role:document.getElementById('s-role').value, dept:document.getElementById('s-dept').value,
+    status:'Active', attendance:document.getElementById('s-att').value, email: email||null, password: email?password:null});
+  logAudit('Staff added', name + (email? ' ('+email+')':''));
+  saveState(); renderPage('hr');
+  if(email){
+    openModal(`
+      <h3>${T('staff_added_login')}</h3>
+      <p class="muted" style="margin-bottom:14px;">${T('share_credentials_hint')}</p>
+      <div class="mfield"><label>${T('fld_email')}</label><input readonly value="${email}" onclick="this.select()"></div>
+      <div class="mfield"><label>${T('fld_password')}</label><input readonly value="${password}" onclick="this.select()"></div>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">${T('btn_done')}</button></div>
+    `);
+  } else {
+    closeModal(); showToast(T('staff_added_nologin'));
+  }
+}
+function deleteStaff(id){ const s=DATA.staff.find(x=>x.id===id); DATA.staff = DATA.staff.filter(s=>s.id!==id); if(s) logAudit('Staff removed', s.name); saveState(); renderPage('hr'); showToast('Staff removed'); }
+function openLeaveModal(){
+  const names = DATA.staff.map(s=>s.name);
+  openModal(`
+    <h3>${T('modal_request_leave')}</h3>
+    <div class="mfield"><label>${T('th_staff')}</label><input id="lv-staff" list="lv-names" placeholder="e.g. Sophea"><datalist id="lv-names">${names.map(n=>`<option value="${n}">`).join('')}</datalist></div>
+    <div class="mfield"><label>${T('fld_leave_type')}</label><select id="lv-type">${['Annual Leave','Sick Leave','Unpaid Leave','Emergency Leave'].map(t=>`<option value="${t}">${SV(t)}</option>`).join('')}</select></div>
+    <div class="mfield"><label>${T('th_from')}</label><input id="lv-from" type="date"></div>
+    <div class="mfield"><label>${T('th_to')}</label><input id="lv-to" type="date"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveLeave()">${T('btn_submit')}</button></div>
+  `);
+}
+function saveLeave(){
+  const staff = document.getElementById('lv-staff').value.trim();
+  if(!staff){ showToast('Please enter a staff name'); return; }
+  DATA.leaves.unshift({id:uid(), staff, type:document.getElementById('lv-type').value,
+    from:document.getElementById('lv-from').value||'—', to:document.getElementById('lv-to').value||'—', status:'Pending'});
+  logAudit('Leave requested', staff+' — '+document.getElementById('lv-type').value);
+  saveState(); closeModal(); renderPage('hr'); showToast('Leave request submitted');
+}
+function setLeaveStatus(id, status){ const l = DATA.leaves.find(x=>x.id===id); if(l){ l.status=status; logAudit('Leave '+status.toLowerCase(), l.staff+' — '+l.type); saveState(); renderPage('hr'); showToast('Leave '+status.toLowerCase()); } }
+
+/* -------- AI Content Creator (template-based demo generation) -------- */
+const CONTENT_TYPES = ['Hook','Video Script 8s','Video Script 15s','Video Script 30s','Facebook Post','TikTok Script','YouTube Shorts Script','Ads Copy','Caption','30-Day Content Plan','AI Image Prompt','AI Video Prompt'];
+function contentStatBadge(s){ return s==='Published'?'b-green':s==='Scheduled'?'b-blue':s==='Approved'?'b-purple':s==='Review'?'b-orange':'b-gray'; }
+function contentHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('content')}</b></div>
+    <div class="page-title"><div><h2>${T('content')}</h2><p>${T('content_sub')}</p></div></div>
+    <div class="card" style="margin-bottom:20px;">
+      <h3>${T('gen_title')}</h3><p class="muted">${T('gen_sub')}</p>
+      <div class="mfield"><label>${T('fld_topic')}</label><input id="gen-topic" placeholder="e.g. AI for Business enrollment push"></div>
+      <div class="mfield"><label>${T('fld_content_type')}</label><select id="gen-type">${CONTENT_TYPES.map(t=>`<option value="${t}">${SV(t)}</option>`).join('')}</select></div>
+      <button class="btn btn-primary" onclick="generateContent()">${T('btn_generate')}</button>
+    </div>
+    <div class="toolbar"><h3 style="margin:0;">${T('content_drafts')}</h3></div>
+    ${DATA.content.map(c=>`
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+          <div><b>${c.topic}</b><div class="muted" style="margin:2px 0 0;">${SV(c.type)}</div></div>
+          <span class="badge ${contentStatBadge(c.status)}">${SV(c.status)}</span>
+        </div>
+        <div style="font-size:13px; white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">${c.body || T('empty_body')}</div>
+        <div style="display:flex; gap:8px;">
+          ${c.status==='Draft'? `<button class="btn btn-icon" onclick="setContentStatus('${c.id}','Review')">${T('btn_send_review')}</button>`:''}
+          ${c.status==='Review'? `<button class="btn btn-icon" onclick="setContentStatus('${c.id}','Approved')">${T('btn_approve_content')}</button>`:''}
+          ${c.status==='Approved'? `<button class="btn btn-icon" onclick="setContentStatus('${c.id}','Scheduled')">${T('btn_schedule')}</button>`:''}
+          ${c.status==='Scheduled'? `<button class="btn btn-icon" onclick="setContentStatus('${c.id}','Published')">${T('btn_mark_published')}</button>`:''}
+          <button class="btn btn-danger btn-icon" onclick="deleteContent('${c.id}')">${T('btn_delete')}</button>
+        </div>
+      </div>`).join('') || `<div class="placeholder">${T('empty_content')}</div>`}
+  `;
+}
+function generateContent(){
+  const topic = document.getElementById('gen-topic').value.trim() || 'AI for Business';
+  const type = document.getElementById('gen-type').value;
+  const body = (lang==='km' ? templatesKM(topic) : templatesEN(topic))[type]
+    || `Draft content for "${topic}" (${type}).`;
+  DATA.content.unshift({id:uid(), topic, type, status:'Draft', body});
+  logAudit('Content generated', topic+' — '+type);
+  saveState(); renderPage('content'); showToast('Draft generated');
+}
+function templatesEN(topic){
+  return {
+    'Hook': `Three hook options to test for "${topic}":\n1. "You're still doing this the slow way?" — calls out the manual method directly.\n2. "I saved 2 hours this week with one AI trick." — personal result, curiosity gap.\n3. "Nobody's teaching you this at work..." — insider-knowledge angle.\nUse whichever gets the strongest 3-second retention in testing, then lead into the ${topic} pitch.`,
+    'Video Script 8s': `[0:00-0:02] HOOK (on-screen text + voiceover): "This used to take 2 hours."\n[0:02-0:06] Show a quick before/after of a task from ${topic} being solved by AI in seconds. Fast cuts, no dead air.\n[0:06-0:08] CTA (text overlay + voiceover): "Learn it at DG Academy — link in bio."\nProduction note: keep it to one location, one take if possible — 8s clips work best as a single continuous demo.`,
+    'Video Script 15s': `[0:00-0:03] HOOK: open on a relatable work frustration (visual: person overwhelmed by a spreadsheet or manual task).\n[0:03-0:08] PROBLEM → SOLUTION: cut to the same task solved instantly with AI — tie it directly to ${topic}.\n[0:08-0:13] PROOF: on-screen text — "This is exactly what we teach at DG Academy" + a quick shot of the classroom or a student testimonial line.\n[0:13-0:15] CTA: "Enroll — link in bio." Bold text, DG Academy logo.`,
+    'Video Script 30s': `[0:00-0:04] HOOK: bold claim or surprising stat related to ${topic} (e.g. "80% of this work can be automated").\n[0:04-0:12] PROBLEM: show the manual way, dwell on the pain — wasted time, repetitive clicks, frustration.\n[0:12-0:22] SOLUTION: demo the AI approach step by step, 3 short cuts showing speed and simplicity.\n[0:22-0:27] PROOF: a student result or believable use-case tied to ${topic} — number or outcome if possible.\n[0:27-0:30] CTA: "Join ${topic} at DG Academy — link in bio." End on logo + course name text overlay.\nProduction note: budget at least 2 hours for filming + editing a 30s piece — script, B-roll, voiceover, captions, and export.`,
+    'Facebook Post': `🚀 Ready to use AI at work? Join "${topic}" at DG Academy.\n\nHere's what you'll walk away with:\n✅ Practical, hands-on lessons you can apply the same day\n✅ Real business use-cases from marketing, sales, and operations\n✅ A certificate on completion to show employers or clients\n✅ Small-class support from instructors who actually use AI daily\n\n"I automated a task that used to take me half a day — now it takes 10 minutes." — a recent graduate\n\n📩 Message us to reserve your seat — limited spots this cohort!\n#DGAcademy #AIforWork #${topic.replace(/\s+/g,'')}`,
+    'TikTok Script': `[Hook - 0:00-0:03] "You're still doing this manually?!" (surprised/exaggerated reaction to camera)\n[0:03-0:10] Quick before/after: show the tedious manual version, then the AI version solving it in seconds — fast jump cuts, on-screen captions for each step.\n[0:10-0:20] Talk to camera: "This is exactly what we teach in ${topic} at DG Academy — no coding needed, just practical tools you'll actually use."\n[0:20-0:25] Show a glimpse of the classroom, materials, or a student clip.\n[CTA - last 3s] "Link in bio to join the next batch." Text overlay + point gesture.\nSound suggestion: trending upbeat/comedic audio that matches the "before/after" reveal format.`,
+    'YouTube Shorts Script': `Scene 1 (0-5s): Problem — a task that wastes hours every week, shown visually (stacks of paperwork, repetitive clicking, a tired employee).\nScene 2 (5-15s): Solution — show the AI tool solving it in seconds, with on-screen labels explaining each step simply.\nScene 3 (15-22s): Payoff — "Learn this in ${topic}, only at DG Academy," paired with a quick shot of real course materials or a student testimonial.\nScene 4 (22-25s): CTA — "Comment 'AI' and we'll send you the course link." End card with logo.\nCaption idea: a one-line hook restating the time saved, plus 3-4 relevant hashtags.`,
+    'Ads Copy': `Headline options (pick one to A/B test):\nA. "Master ${topic} in Weeks, Not Years"\nB. "Stop Doing This the Slow Way — Learn AI at Work"\nC. "The AI Skill Your Job Will Expect You to Have"\n\nBody: DG Academy's ${topic} course gives you practical AI skills you can use at work immediately — no technical background required. Small cohorts, hands-on projects, and a certificate on completion. Taught by instructors who use these tools daily in real business settings.\n\nCTA options: "Enroll Today" / "Reserve Your Seat" / "Start Learning This Week"\nSuggested audience note: professionals aged 22-45 interested in productivity, career growth, or small business tools.`,
+    'Caption': `Option 1: New cohort for ${topic} starting soon at DG Academy 🎓✨ Tag a teammate who needs this!\nOption 2: The AI skills gap is real — close it before your competitors do. ${topic} enrollment is open now.\nOption 3: What could you do with 2 extra hours every day? Find out in ${topic} at DG Academy. 🚀`,
+    '30-Day Content Plan': `Week 1 — Problem awareness: 3 posts highlighting common pain points ${topic} solves (e.g. wasted time, repetitive tasks, missed opportunities). Mix of short-form video and a text post.\nWeek 2 — Behind the scenes: classroom footage, instructor intro, a "day in the life" of a student, plus one testimonial post.\nWeek 3 — Proof & authority: 1-2 case studies or before/after results, a mini AI-tip series (quick wins related to ${topic}) to build trust.\nWeek 4 — Enrollment push: countdown posts, an FAQ post addressing common objections, an early-bird or bonus offer, and a final "last-call" post on enrollment deadline day.\nCadence: aim for 4-5 posts/week across the month, alternating video and static/image content.`,
+    'AI Image Prompt': `A bright, modern illustration of a professional confidently using AI tools at a laptop, clean minimalist office, soft blue and cyan lighting, subtle "${topic}" visual motif in the background (icons, charts, or workflow diagram), flat design style with soft gradients, high detail, well-balanced composition, 4k, no text overlay.`,
+    'AI Video Prompt': `A short cinematic clip, 15-20 seconds: opens on a busy office worker overwhelmed by manual tasks (papers, multiple browser tabs, a clock ticking), then a smooth transition as AI tools simplify the workflow related to ${topic} — screen recreations of dashboards simplifying, tasks completing instantly. Upbeat modern tone, bright blue/cyan color grading matching DG Academy branding, subtle motion graphics for on-screen callouts, ends on the DG Academy logo with a one-line tagline.`
+  };
+}
+function templatesKM(topic){
+  return {
+    'Hook': `ជម្រើស Hook ចំនួន ៣ សម្រាប់សាកល្បងលើ "${topic}"៖\n1. "អ្នកនៅតែធ្វើវិធីយឺតនេះឬ?" — ចង្អុលទៅវិធីធ្វើដោយដៃដោយផ្ទាល់។\n2. "ខ្ញុំសន្សំពេលបាន ២ម៉ោងក្នុងសប្តាហ៍នេះ ដោយប្រើល្បិច AI មួយ។" — លទ្ធផលផ្ទាល់ខ្លួន បង្កើតចង់ដឹង។\n3. "គ្មាននរណាបង្រៀនរឿងនេះនៅកន្លែងធ្វើការទេ..." — មុំចំណេះដឹងខាងក្នុង។\nប្រើមួយណាដែលទាក់ទាញបំផុតក្នុងការសាកល្បង រួចនាំចូលទៅការផ្សព្វផ្សាយវគ្គ ${topic}។`,
+    'Video Script 8s': `[0:00-0:02] HOOK (អក្សរលើអេក្រង់ + សំឡេង): "កាលពីមុនត្រូវការ ២ម៉ោង។"\n[0:02-0:06] បង្ហាញ before/after រហ័សនៃភារកិច្ចក្នុងវគ្គ ${topic} ដែល AI ដោះស្រាយក្នុងប៉ុន្មានវិនាទី។ កាត់ឆាកលឿន គ្មានចន្លោះទទេ។\n[0:06-0:08] CTA (អក្សរលើអេក្រង់ + សំឡេង): "រៀនវានៅ DG Academy — link ក្នុង bio។"\nចំណាំផលិតកម្ម៖ ប្រើទីតាំងតែមួយ ថតតែម្តងបើអាច — វីដេអូ ៨វិនាទីធ្វើការល្អបំផុតជាការបង្ហាញបន្តបន្ទាប់តែមួយ។`,
+    'Video Script 15s': `[0:00-0:03] HOOK: បើកជាមួយភាពមិនសប្បាយចិត្តការងារធម្មតា (ទិដ្ឋភាព៖ មនុស្សម្នាក់វើតវាយជាមួយ spreadsheet ឬភារកិច្ចធ្វើដោយដៃ)។\n[0:03-0:08] បញ្ហា → ដំណោះស្រាយ៖ ប្តូរទៅភារកិច្ចដដែលដែលដោះស្រាយភ្លាមៗដោយ AI — ភ្ជាប់ដោយផ្ទាល់ទៅ ${topic}។\n[0:08-0:13] ភស្តុតាង៖ អក្សរលើអេក្រង់ — "នេះជាអ្វីដែលយើងបង្រៀននៅ DG Academy" + ទិដ្ឋភាពថ្នាក់រៀន ឬសម្តីសិស្ស។\n[0:13-0:15] CTA: "ចុះឈ្មោះ — link ក្នុង bio។" អក្សរដិត និងស្លាកសញ្ញា DG Academy។`,
+    'Video Script 30s': `[0:00-0:04] HOOK: ការអះអាងខ្លាំង ឬស្ថិតិគួរឲ្យភ្ញាក់ផ្អើលទាក់ទងនឹង ${topic} (ឧ. "៨០%នៃការងារនេះអាចធ្វើស្វ័យប្រវត្តិកម្មបាន")។\n[0:04-0:12] បញ្ហា៖ បង្ហាញវិធីធ្វើដោយដៃ សង្កត់ធ្ងន់លើភាពឈឺចាប់ — ខាតពេល ចុចម្តងហើយម្តងទៀត ភាពខកចិត្ត។\n[0:12-0:22] ដំណោះស្រាយ៖ បង្ហាញវិធីសាស្ត្រ AI ជាជំហានៗ ៣ការកាត់ខ្លីបង្ហាញភាពលឿន និងសាមញ្ញ។\n[0:22-0:27] ភស្តុតាង៖ លទ្ធផលសិស្ស ឬករណីប្រើប្រាស់ជាក់ស្តែងទាក់ទងនឹង ${topic} — លេខ ឬលទ្ធផលបើអាច។\n[0:27-0:30] CTA: "ចូលរួម ${topic} នៅ DG Academy — link ក្នុង bio។" បញ្ចប់ដោយស្លាកសញ្ញា + អក្សរឈ្មោះវគ្គ។\nចំណាំផលិតកម្ម៖ គិតគូរពេលវេលាយ៉ាងតិច ២ម៉ោង សម្រាប់ថត និងកាត់តវីដេអូ ៣០វិនាទី — អត្ថបទ B-roll សំឡេង ចំណងជើង និងនាំចេញ។`,
+    'Facebook Post': `🚀 ត្រៀមខ្លួនប្រើ AI ក្នុងការងារហើយឬនៅ? ចូលរួម "${topic}" នៅ DG Academy។\n\nអ្វីដែលអ្នកនឹងទទួលបាន៖\n✅ មេរៀនអនុវត្តជាក់ស្តែងអាចប្រើបានភ្លាមៗ\n✅ ករណីអាជីវកម្មពិតៗពីផ្នែកទីផ្សារ លក់ និងប្រតិបត្តិការ\n✅ វិញ្ញាបនបត្របញ្ចប់ការសិក្សាដើម្បីបង្ហាញនិយោជក ឬអតិថិជន\n✅ ការគាំទ្រពីគ្រូបង្រៀនដែលប្រើ AI ជារៀងរាល់ថ្ងៃ\n\n"ខ្ញុំធ្វើស្វ័យប្រវត្តិកម្មភារកិច្ចមួយ ដែលកាលពីមុនត្រូវការពាក់កណ្តាលថ្ងៃ — ឥឡូវប្រើតែ១០នាទី។" — និស្សិតបញ្ចប់ថ្មីៗ\n\n📩 ផ្ញើសារមកកក់កន្លែងឥឡូវនេះ — កន្លែងមានកំណត់!\n#DGAcademy #AIការងារ #${topic.replace(/\s+/g,'')}`,
+    'TikTok Script': `[Hook - 0:00-0:03] "អ្នកនៅតែធ្វើវិធីនេះដោយដៃឬ?!" (ប្រតិកម្មភ្ញាក់ផ្អើលទៅកាមេរ៉ា)\n[0:03-0:10] Before/after រហ័ស៖ បង្ហាញវិធីធ្វើដោយដៃដ៏វែង រួចប្តូរទៅវិធី AI ដោះស្រាយភ្លាមៗ — កាត់ឆាកលឿន មានអក្សរពន្យល់ជំហាននីមួយៗ។\n[0:10-0:20] និយាយទៅកាមេរ៉ា៖ "នេះជាអ្វីដែលយើងបង្រៀនក្នុង ${topic} នៅ DG Academy — មិនចាំបាច់សរសេរកូដទេ គ្រាន់តែឧបករណ៍អនុវត្តជាក់ស្តែងដែលអ្នកនឹងប្រើពិត។"\n[0:20-0:25] បង្ហាញទិដ្ឋភាពថ្នាក់រៀន សម្ភារៈ ឬវីដេអូសិស្ស។\n[CTA - ៣វិនាទីចុងក្រោយ] "Link ក្នុង bio ដើម្បីចូលរួមជំនាន់បន្ទាប់។" អក្សរលើអេក្រង់ + កាយវិការចង្អុល។\nសំណើសំឡេង៖ ប្រើសំឡេងកំពុងពេញនិយម/កំប្លែងដែលត្រូវនឹងទម្រង់ "before/after"។`,
+    'YouTube Shorts Script': `ឆាក ១ (0-5s): បញ្ហា — ភារកិច្ចដែលខាតពេលច្រើនរាល់សប្តាហ៍ បង្ហាញជាទិដ្ឋភាព (ឯកសារគរជាគំនរ ចុចម្តងហើយម្តងទៀត បុគ្គលិកនឿយហត់)។\nឆាក ២ (5-15s): ដំណោះស្រាយ — បង្ហាញឧបករណ៍ AI ដោះស្រាយក្នុងប៉ុន្មានវិនាទី ជាមួយអក្សរពន្យល់ជំហានសាមញ្ញ។\nឆាក ៣ (15-22s): លទ្ធផល — "រៀនវានេះក្នុង ${topic} មានតែនៅ DG Academy" ភ្ជាប់ជាមួយទិដ្ឋភាពសម្ភារៈវគ្គសិក្សាពិត ឬសម្តីសិស្ស។\nឆាក ៤ (22-25s): CTA — "Comment 'AI' យើងនឹងផ្ញើ link វគ្គសិក្សាឲ្យ។" បញ្ចប់ជាមួយស្លាកសញ្ញា។\nគំនិតចំណងជើង៖ បន្ទាត់មួយឲ្យដឹងពេលវេលាសន្សំបាន បូក hashtag ពាក់ព័ន្ធ ៣-៤។`,
+    'Ads Copy': `ជម្រើសចំណងជើង (ជ្រើសមួយសាកល្បង A/B)៖\nក. "ស្ទាត់ជំនាញ ${topic} ក្នុងប៉ុន្មានសប្តាហ៍ មិនមែនឆ្នាំ"\nខ. "ឈប់ធ្វើវិធីយឺតនេះទៀត — រៀន AI សម្រាប់ការងារ"\nគ. "ជំនាញ AI ដែលការងាររបស់អ្នកនឹងតម្រូវឲ្យមាន"\n\nខ្លឹមសារ៖ វគ្គសិក្សា ${topic} របស់ DG Academy ផ្តល់ជំនាញ AI អនុវត្តជាក់ស្តែងអាចប្រើភ្លាមៗ — មិនត្រូវការចំណេះដឹងបច្ចេកទេស។ ថ្នាក់តូច គម្រោងអនុវត្តជាក់ស្តែង និងវិញ្ញាបនបត្របញ្ចប់ការសិក្សា។\n\nជម្រើស CTA៖ "ចុះឈ្មោះឥឡូវនេះ" / "កក់កន្លែងរបស់អ្នក" / "ចាប់ផ្តើមរៀនសប្តាហ៍នេះ"`,
+    'Caption': `ជម្រើស ១៖ ជំនាន់ថ្មីសម្រាប់ ${topic} ចាប់ផ្តើមឆាប់ៗនេះនៅ DG Academy 🎓✨ Tag មិត្តភក្តិដែលត្រូវការវា!\nជម្រើស ២៖ គម្លាតជំនាញ AI ជាការពិត — បិទវាមុនគូប្រកួតប្រជែងរបស់អ្នក។ ការចុះឈ្មោះ ${topic} បើកហើយ។\nជម្រើស ៣៖ អ្នកអាចធ្វើអ្វីបានខ្លះជាមួយ ២ម៉ោងបន្ថែមរាល់ថ្ងៃ? ស្វែងយល់នៅ ${topic} DG Academy។ 🚀`,
+    '30-Day Content Plan': `សប្តាហ៍ទី១ — ការយល់ដឹងពីបញ្ហា៖ ៣ប្រកាសបង្ហាញពីបញ្ហាទូទៅដែល ${topic} ដោះស្រាយ (ខាតពេល ភារកិច្ចម្តងហើយម្តងទៀត ខកឱកាស)។ លាយវីដេអូខ្លី និងប្រកាសអត្ថបទ។\nសប្តាហ៍ទី២ — ខាងក្រោយឆាក៖ ទិដ្ឋភាពថ្នាក់រៀន ការណែនាំគ្រូបង្រៀន "មួយថ្ងៃរបស់សិស្ស" បូកសម្តីសិស្សម្នាក់។\nសប្តាហ៍ទី៣ — ភស្តុតាង និងទំនុកចិត្ត៖ ករណីសិក្សា ១-២ ឬលទ្ធផល before/after ស៊េរីគន្លឹះ AI ខ្លីៗទាក់ទងនឹង ${topic}។\nសប្តាហ៍ទី៤ — រុញការចុះឈ្មោះ៖ ប្រកាសរាប់ថយក្រោយ ប្រកាសសំណួរញឹកញាប់ ជូនជូនពិសេសមុនកំណត់ និងប្រកាស "ឱកាសចុងក្រោយ" នៅថ្ងៃផុតកំណត់ចុះឈ្មោះ។\nល្បឿន៖ ៤-៥ប្រកាស/សប្តាហ៍ ប្តូរវេនរវាងវីដេអូ និងរូបភាព/អត្ថបទ។`,
+    'AI Image Prompt': `គំនូរបំភ្លឺភ្លឺ ទំនើប បង្ហាញអ្នកជំនាញកំពុងប្រើឧបករណ៍ AI នៅលើកុំព្យូទ័រយួរដៃដោយទំនុកចិត្ត ការិយាល័យស្អាតតូចល្មម ពន្លឺពណ៌ខៀវ-ខៀវទឹកសមុទ្រទន់ៗ រូបភាព "${topic}" ជាធាតុផ្ទៃខាងក្រោយ (រូបតំណាង គំនូសតាង ឬដ្យាក្រាមលំហូរការងារ) រចនាបថ flat design ជម្រាលទន់ រូបភាពលម្អិតខ្ពស់ សមាមាត្រល្អ 4k គ្មានអក្សរលើរូបភាព។`,
+    'AI Video Prompt': `វីដេអូខ្សែភាពយន្តខ្លី 15-20 វិនាទី៖ ចាប់ផ្តើមជាមួយបុគ្គលិកការិយាល័យរវល់ ត្រូវការធ្វើភារកិច្ចដោយដៃ (ឯកសារ ផ្ទាំង browser ច្រើន នាឡិកាកំពុងរត់) បន្ទាប់មកផ្លាស់ប្តូរដោយរលូនទៅជាឧបករណ៍ AI ធ្វើឲ្យលំហូរការងារទាក់ទងនឹង ${topic} កាន់តែសាមញ្ញ — ការបង្ហាញអេក្រង់ dashboard កំពុងសាមញ្ញ ភារកិច្ចបញ្ចប់ភ្លាមៗ។ សម្លេងទំនើប រំភើប ពណ៌ខៀវ-ខៀវទឹកសមុទ្រតាមម៉ាក DG Academy ក្រាហ្វិកចលនាតូចៗសម្រាប់ចំណុចសំខាន់ បញ្ចប់ដោយស្លាកសញ្ញា DG Academy ជាមួយពាក្យស្លោកមួយបន្ទាត់។`
+  };
+}
+function setContentStatus(id, status){ const c = DATA.content.find(x=>x.id===id); if(c){ c.status=status; logAudit('Content status changed', c.topic+' → '+status); saveState(); renderPage('content'); showToast('Content: '+status); } }
+function deleteContent(id){ const c=DATA.content.find(x=>x.id===id); DATA.content = DATA.content.filter(c=>c.id!==id); if(c) logAudit('Content draft deleted', c.topic); saveState(); renderPage('content'); showToast('Draft deleted'); }
+
+/* -------- Calendar (derived from leaves + content schedule) -------- */
+const today = new Date();
+let calYear = today.getFullYear(), calMonth = today.getMonth();
+const MONTH_KEYS = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12'];
+const DAY_KEYS = ['day_sun','day_mon','day_tue','day_wed','day_thu','day_fri','day_sat'];
+const NOTE_COLORS = [{k:'blue',c:'b-blue'},{k:'green',c:'b-green'},{k:'orange',c:'b-orange'},{k:'red',c:'b-red'},{k:'purple',c:'b-purple'}];
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dstr(y,m,d){ return `${y}-${pad2(m+1)}-${pad2(d)}`; }
+function changeMonth(delta){
+  calMonth += delta;
+  if(calMonth<0){ calMonth=11; calYear--; } if(calMonth>11){ calMonth=0; calYear++; }
+  renderPage('calendar');
+}
+function goToday(){ const t=new Date(); calYear=t.getFullYear(); calMonth=t.getMonth(); renderPage('calendar'); }
+function derivedEventsFor(dateStr){
+  const out = [];
+  DATA.leaves.forEach(l=>{ if(l.from===dateStr) out.push({label:`${l.staff} — ${SV(l.type)}`, badge:'b-purple'}); });
+  return out;
+}
+function calendarHTML(){
+  const firstOfMonth = new Date(calYear, calMonth, 1);
+  const startWeekday = firstOfMonth.getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayStr = dstr(today.getFullYear(), today.getMonth(), today.getDate());
+  let cells = [];
+  for(let i=0;i<startWeekday;i++) cells.push(null);
+  for(let d=1; d<=daysInMonth; d++) cells.push(d);
+  while(cells.length % 7 !== 0) cells.push(null);
+  const weeks = [];
+  for(let i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
+
+  return `
+    <div class="breadcrumb"><b>${T('calendar')}</b></div>
+    <div class="page-title">
+      <div><h2>${T('calendar')}</h2><p>${T('cal_sub')} ${T('cal_shared_hint')}</p></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="changeMonth(-1)">◀</button>
+      <button class="btn" onclick="goToday()">${T('cal_today')}</button>
+      <button class="btn" onclick="changeMonth(1)">▶</button>
+      <h3 style="margin:0 4px;">${T(MONTH_KEYS[calMonth])} ${calYear}</h3>
+      <div style="flex:1;"></div>
+      <button class="btn btn-primary" onclick="openDayModal('${todayStr}')">${T('cal_add_note')}</button>
+    </div>
+    <div class="card" style="padding:14px;">
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:6px;">
+        ${DAY_KEYS.map(k=>`<div style="text-align:center; font-size:11.5px; font-weight:700; color:var(--text-dim); text-transform:uppercase;">${T(k)}</div>`).join('')}
+      </div>
+      ${weeks.map(week=>`
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:6px;">
+          ${week.map(d=>{
+            if(d===null) return `<div style="min-height:84px; border-radius:10px; background:transparent;"></div>`;
+            const dateStr = dstr(calYear, calMonth, d);
+            const isToday = dateStr===todayStr;
+            const notes = CAL_EVENTS.filter(e=>e.date===dateStr);
+            const derived = derivedEventsFor(dateStr);
+            const allChips = [...notes.map(n=>({label:n.title, badge:(NOTE_COLORS.find(c=>c.k===n.color)||NOTE_COLORS[0]).c})), ...derived];
+            return `<div onclick="openDayModal('${dateStr}')" style="min-height:84px; border-radius:10px; padding:6px; cursor:pointer; border:1px solid ${isToday?'var(--blue-2)':'var(--border)'}; background:${isToday?'rgba(59,107,255,.06)':'var(--card)'};">
+              <div style="font-size:12px; font-weight:${isToday?'800':'600'}; color:${isToday?'var(--blue-2)':'var(--text)'}; margin-bottom:4px;">${d}</div>
+              ${allChips.slice(0,3).map(c=>`<div class="badge ${c.badge}" style="display:block; font-size:10px; padding:2px 6px; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.label}</div>`).join('')}
+              ${allChips.length>3? `<div style="font-size:10px; color:var(--text-dim);">+${allChips.length-3}</div>`:''}
+            </div>`;
+          }).join('')}
+        </div>`).join('')}
+    </div>`;
+}
+function openDayModal(dateStr){
+  const notes = CAL_EVENTS.filter(e=>e.date===dateStr);
+  const derived = derivedEventsFor(dateStr);
+  openModal(`
+    <h3>${T('modal_day_notes')} ${dateStr}</h3>
+    <div style="margin-bottom:14px;">
+      ${notes.map(n=>`<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+        <div><span class="badge ${(NOTE_COLORS.find(c=>c.k===n.color)||NOTE_COLORS[0]).c}">${n.title}</span>${n.detail?`<div class="muted" style="margin-top:4px; font-size:12px;">${n.detail}</div>`:''}</div>
+        <button class="btn btn-danger btn-icon" onclick="deleteCalEvent('${n.id}')">${T('btn_delete')}</button>
+      </div>`).join('')}
+      ${derived.map(d=>`<div style="padding:8px 0; border-bottom:1px solid var(--border);"><span class="badge ${d.badge}">${d.label}</span></div>`).join('')}
+      ${(notes.length+derived.length)===0? `<p class="muted">${T('no_notes_day')}</p>` : ''}
+    </div>
+    <h3 style="font-size:14px;">${T('modal_add_note')}</h3>
+    <div class="mfield"><label>${T('fld_note_title')}</label><input id="note-title" placeholder="${T('fld_note_title_ph')}"></div>
+    <div class="mfield"><label>${T('fld_note_detail')}</label><input id="note-detail" placeholder=""></div>
+    <div class="mfield"><label>${T('fld_note_color')}</label><select id="note-color">${NOTE_COLORS.map(c=>`<option value="${c.k}">${c.k}</option>`).join('')}</select></div>
+    <input type="hidden" id="note-date" value="${dateStr}">
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">${T('btn_cancel')}</button><button class="btn btn-primary" onclick="saveCalEvent()">${T('btn_add')}</button></div>
+  `);
+}
+function saveCalEvent(){
+  const title = document.getElementById('note-title').value.trim();
+  if(!title){ showToast('Please enter a title'); return; }
+  const date = document.getElementById('note-date').value;
+  CAL_EVENTS.push({id:uid(), date, title, detail:document.getElementById('note-detail').value.trim(), color:document.getElementById('note-color').value, addedBy:'You'});
+  logAudit('Calendar note added', date+' — '+title);
+  saveCalEvents(); closeModal(); renderPage('calendar'); showToast('Note added');
+}
+function deleteCalEvent(id){
+  const e = CAL_EVENTS.find(x=>x.id===id);
+  CAL_EVENTS = CAL_EVENTS.filter(x=>x.id!==id);
+  if(e) logAudit('Calendar note deleted', e.date+' — '+e.title);
+  saveCalEvents(); closeModal(); renderPage('calendar'); showToast('Note deleted');
+}
+
+/* -------- Notifications (auto-derived from live data) -------- */
+function notificationsHTML(){
+  const notifs = [];
+  const L = dict[lang];
+  DATA.tasks.filter(t=>t.status!=='Done' && t.priority==='Urgent').forEach(t=> notifs.push({ic:'⏰', c:'#F04438', t:L.notif_overdue(t.title, t.dept)}));
+  DATA.payments.filter(p=>payStatus(p)!=='Paid').forEach(p=> notifs.push({ic:'💳', c:'#F79009', t:L.notif_payment(p.student, p.total-p.paid)}));
+  DATA.leaves.filter(l=>l.status==='Pending').forEach(l=> notifs.push({ic:'🗓️', c:'#7C6CF6', t:L.notif_leave(l.staff, l.type)}));
+  DATA.content.filter(c=>c.status==='Review').forEach(c=> notifs.push({ic:'✍️', c:'#3B6BFF', t:L.notif_review(c.topic)}));
+  DATA.leads.filter(l=>['New Lead','Follow-up'].includes(l.status)).forEach(l=> notifs.push({ic:'🧲', c:'#06B6D4', t:L.notif_followup(l.name)}));
+  return `
+    <div class="breadcrumb"><b>${T('notifications')}</b></div>
+    <div class="page-title"><div><h2>${T('notifications')}</h2><p>${T('notif_sub')}</p></div></div>
+    <div class="card">
+      ${notifs.length? notifs.map(n=>`<div class="insight"><span style="font-size:16px;">${n.ic}</span><span>${n.t}</span></div>`).join('') : `<div class="placeholder">${T('all_caught_up')}</div>`}
+    </div>`;
+}
+
+/* -------- Settings (company profile, users, role matrix) -------- */
+const ROLE_LIST = ['Super Admin','Admin','Manager','Teacher','Sales','Marketing','Accounting','HR','Staff','Student'];
+function settingsHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('settings')}</b></div>
+    <div class="page-title"><div><h2>${T('settings')}</h2><p>${T('settings_sub')}</p></div></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>${T('company_profile')}</h3><p class="muted">${T('company_profile_sub')}</p>
+        <div class="mfield"><label>${T('fld_company_name')}</label><input id="set-name" value="${DATA.settings.companyName}"></div>
+        <div class="mfield"><label>${T('fld_tagline')}</label><input id="set-tagline" value="${DATA.settings.tagline}"></div>
+        <button class="btn btn-primary" onclick="saveSettings()">${T('btn_save_changes')}</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <div style="padding:18px 18px 0;"><h3>${T('users_title')}</h3><p class="muted">${T('users_sub')}</p></div>
+        <table><thead><tr><th>${T('th_name')}</th><th>${T('th_role')}</th><th>${T('th_dept')}</th></tr></thead>
+        <tbody>${DATA.staff.map(s=>`<tr><td>${s.name}</td><td><span class="badge b-blue">${s.role}</span></td><td>${s.dept}</td></tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+    <div class="card" style="padding:0;">
+      <div style="padding:18px 18px 0;"><h3>${T('role_ref_title')}</h3><p class="muted">${T('role_ref_sub')}</p></div>
+      <table><thead><tr><th>${T('th_role2')}</th><th>${T('th_access')}</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-purple">Super Admin</span></td><td>${T('role_d1')}</td></tr>
+        <tr><td><span class="badge b-blue">Admin</span></td><td>${T('role_d2')}</td></tr>
+        <tr><td><span class="badge b-blue">Manager</span></td><td>${T('role_d3')}</td></tr>
+        <tr><td><span class="badge b-green">Teacher</span></td><td>${T('role_d4')}</td></tr>
+        <tr><td><span class="badge b-orange">Sales</span></td><td>${T('role_d5')}</td></tr>
+        <tr><td><span class="badge b-orange">Marketing</span></td><td>${T('role_d6')}</td></tr>
+        <tr><td><span class="badge b-green">Accounting</span></td><td>${T('role_d7')}</td></tr>
+        <tr><td><span class="badge b-gray">HR</span></td><td>${T('role_d8')}</td></tr>
+        <tr><td><span class="badge b-gray">Staff</span></td><td>${T('role_d9')}</td></tr>
+        <tr><td><span class="badge b-red">Student</span></td><td>${T('role_d10')}</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>${T('backup_title')}</h3><p class="muted">${T('backup_sub')}</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary" onclick="exportBackup()">${T('btn_export')}</button>
+        <button class="btn" onclick="document.getElementById('import-file').click()">${T('btn_import')}</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none;" onchange="importBackup(this.files[0])">
+        <span id="backup-last" class="muted" style="font-size:11.5px;">${DATA.settings.lastBackup? T('last_backup')+' '+DATA.settings.lastBackup : ''}</span>
+      </div>
+    </div>`;
+}
+function exportBackup(){
+  const backup = { exportedAt: new Date().toISOString(), app:'DG Academy AI WorkHub', version:1, data: DATA, calendarEvents: CAL_EVENTS };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `dgacademy-workhub-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  DATA.settings.lastBackup = new Date().toLocaleString();
+  logAudit('Data backup exported', a.download);
+  saveState(); renderPage('settings'); showToast(T('backup_done'));
+}
+function importBackup(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      const incoming = parsed.data || parsed; // support raw DATA exports too
+      if(!incoming || typeof incoming !== 'object'){ showToast(T('backup_invalid')); return; }
+      DATA = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), incoming);
+      ['leads','tasks','documents','payments','courses','staff','leaves','content','auditLogs'].forEach(k=>{
+        if(!Array.isArray(DATA[k])) DATA[k] = JSON.parse(JSON.stringify(DEFAULT_DATA[k]));
+      });
+      if(Array.isArray(parsed.calendarEvents)) CAL_EVENTS = parsed.calendarEvents;
+      logAudit('Data restored from backup', file.name);
+      saveState(); saveCalEvents(); renderPage('settings'); showToast(T('backup_restored'));
+    }catch(e){ console.error('backup import failed', e); showToast(T('backup_invalid')); }
+  };
+  reader.readAsText(file);
+}
+function saveSettings(){
+  DATA.settings.companyName = document.getElementById('set-name').value || 'DG Academy';
+  DATA.settings.tagline = document.getElementById('set-tagline').value || 'AI WorkHub';
+  logAudit('Settings updated', 'Company profile');
+  saveState(); showToast('Settings saved');
+}
+
+/* -------- Audit Logs -------- */
+function auditHTML(){
+  return `
+    <div class="breadcrumb"><b>${T('audit')}</b></div>
+    <div class="page-title"><div><h2>${T('audit')}</h2><p>${T('audit_sub')}</p></div></div>
+    <div class="card" style="padding:0;">
+      <table><thead><tr><th>${T('th_time')}</th><th>${T('th_actor')}</th><th>${T('th_action')}</th><th>${T('th_detail')}</th></tr></thead>
+      <tbody>${DATA.auditLogs.map(a=>`<tr>
+        <td style="white-space:nowrap; color:var(--text-dim);">${a.time}</td>
+        <td>${a.actor}</td><td><span class="badge b-blue">${a.action}</span></td><td>${a.detail}</td>
+      </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+
+/* ================= global search ================= */
+function globalSearch(q){
+  const box = document.getElementById('search-results');
+  q = (q||'').trim().toLowerCase();
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  const results = [];
+  const hit = (...vals) => vals.some(v => v && String(v).toLowerCase().includes(q));
+  DATA.leads.forEach(l=>{ if(hit(l.name, l.course, l.status, SV(l.status), l.source)) results.push({ic:'🧲', label:l.name, sub:l.course+' · '+SV(l.status), page:'crm'}); });
+  DATA.tasks.forEach(t=>{ if(hit(t.title, t.status, SV(t.status), t.priority, SV(t.priority), t.dept)) results.push({ic:'🗂️', label:t.title, sub:t.dept+' · '+SV(t.status), page:'tasks'}); });
+  DATA.documents.forEach(d=>{ if(hit(d.name, d.category, d.dept, d.conf)) results.push({ic:'📄', label:d.name, sub:d.category+' · '+d.dept, page:'documents'}); });
+  DATA.staff.forEach(s=>{ if(hit(s.name, s.role, s.dept, s.email)) results.push({ic:'🧑', label:s.name, sub:s.role+' · '+s.dept, page:'hr'}); });
+  DATA.courses.forEach(c=>{ if(hit(c.title, c.category, c.status, SV(c.status), c.level, SV(c.level))) results.push({ic:'🎓', label:c.title, sub:c.category+' · $'+c.price, page:'courses'}); });
+  DATA.payments.forEach(p=>{ if(hit(p.student, p.course, payStatus(p), SV(payStatus(p)), p.method)) results.push({ic:'💳', label:p.student, sub:p.course+' · $'+p.paid+'/$'+p.total, page:'payments'}); });
+  if(!results.length){
+    box.innerHTML = `<div style="padding:14px; font-size:12.5px; color:var(--text-dim);">${T('know_no_results')}</div>`;
+    box.style.display='block'; return;
+  }
+  box.innerHTML = results.slice(0,10).map(r=>`
+    <div onclick="renderPage('${r.page}'); document.getElementById('global-search').value=''; document.getElementById('search-results').style.display='none';"
+      style="display:flex; align-items:center; gap:10px; padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--border); font-size:12.5px;"
+      onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+      <span style="font-size:15px;">${r.ic}</span>
+      <div><div style="font-weight:600;">${r.label}</div><div style="color:var(--text-dim); font-size:11px;">${r.sub}</div></div>
+    </div>`).join('');
+  box.style.display='block';
+}
+document.addEventListener('click', e=>{
+  const box = document.getElementById('search-results');
+  const input = document.getElementById('global-search');
+  if(box && input && !box.contains(e.target) && e.target!==input){ box.style.display='none'; }
+});
+
+/* ================= modal ================= */
+function openModal(html){ document.getElementById('modal-inner').innerHTML = html; document.getElementById('modal-bg').classList.add('open'); }
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); }
+document.getElementById('modal-bg').addEventListener('click', e=>{ if(e.target.id==='modal-bg') closeModal(); });
+
+/* ================= AI panel ================= */
+function toggleAI(forceOpen){
+  const p = document.getElementById('ai-panel');
+  if(forceOpen){ p.classList.add('open'); } else p.classList.toggle('open');
+  if(p.classList.contains('open') && document.getElementById('ai-body').children.length===0){
+    addMsg('ai', "Hi, I'm the DG Academy assistant. I answer using data you're permitted to see — right now that's the leads, tasks and documents in this workspace. Try a suggestion below.");
+  }
+}
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function addMsg(who, text, src){
+  const b = document.getElementById('ai-body');
+  const d = document.createElement('div'); d.className = 'msg ' + who;
+  const content = who==='me' ? escapeHtml(text) : text;
+  d.innerHTML = content + (src? `<div class="src">Sources: ${src}</div>`:''); b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+function askAI(q){ document.getElementById('ai-in').value = q; sendAI(); }
+/* ================= real AI via Anthropic API ================= */
+function buildCompanyContext(){
+  const leadsSummary = DATA.leads.map(l=>`- ${l.name} | course: ${l.course} | source: ${l.source} | owner: ${l.owner} | status: ${l.status} | next follow-up: ${l.next}`).join('\n');
+  const tasksSummary = DATA.tasks.map(t=>`- "${t.title}" | dept: ${t.dept} | priority: ${t.priority} | status: ${t.status}`).join('\n');
+  const paymentsSummary = DATA.payments.map(p=>`- ${p.student} | course: ${p.course} | total: $${p.total} | paid: $${p.paid} | status: ${payStatus(p)} | method: ${p.method} | date: ${p.date}`).join('\n');
+  const docsSummary = DATA.documents.map(d=>`- "${d.name}" | category: ${d.category} | dept: ${d.dept} | confidentiality: ${d.conf} | uploader: ${d.uploader} | date: ${d.date}`).join('\n');
+  const staffSummary = DATA.staff.map(s=>`- ${s.name} | role: ${s.role} | dept: ${s.dept} | attendance: ${s.attendance}`).join('\n');
+  const coursesSummary = DATA.courses.map(c=>`- "${c.title}" | category: ${c.category} | price: $${c.price} | level: ${c.level} | teacher: ${c.teacher} | status: ${c.status}`).join('\n');
+  const leavesSummary = DATA.leaves.map(l=>`- ${l.staff} | type: ${l.type} | ${l.from} to ${l.to} | status: ${l.status}`).join('\n');
+  const contentSummary = DATA.content.map(c=>`- "${c.topic}" | type: ${c.type} | status: ${c.status}`).join('\n');
+  return `LEADS / CRM (${DATA.leads.length} records):\n${leadsSummary||'(none)'}\n\n` +
+    `TASKS (${DATA.tasks.length} records):\n${tasksSummary||'(none)'}\n\n` +
+    `PAYMENTS (${DATA.payments.length} records):\n${paymentsSummary||'(none)'}\n\n` +
+    `DOCUMENTS (${DATA.documents.length} records):\n${docsSummary||'(none)'}\n\n` +
+    `STAFF (${DATA.staff.length} records):\n${staffSummary||'(none)'}\n\n` +
+    `COURSES (${DATA.courses.length} records):\n${coursesSummary||'(none)'}\n\n` +
+    `LEAVE REQUESTS (${DATA.leaves.length} records):\n${leavesSummary||'(none)'}\n\n` +
+    `CONTENT DRAFTS (${DATA.content.length} records):\n${contentSummary||'(none)'}`;
+}
+async function callAI(userMessage){
+  const systemPrompt = `You are the AI assistant embedded inside "DG Academy AI WorkHub", an internal company management system for an AI education company called DG Academy. Answer the user's question using ONLY the company data provided below — this is the live, real data currently in the system. Be concise and direct (2-5 sentences, or a short list if asked for one). If the answer isn't in the data provided, say so honestly rather than making something up. Reply in the same language the user's message is written in (English or Khmer — respond naturally in Khmer if they write in Khmer). You may use light markdown (bold with **, bullet points with -) since it will be rendered.
+
+=== LIVE COMPANY DATA ===
+${buildCompanyContext()}
+=== END COMPANY DATA ===`;
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userMessage }]
+    })
+  });
+  if(!response.ok) throw new Error('AI request failed: '+response.status);
+  const data = await response.json();
+  const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+  return text || null;
+}
+function mdToHtml(text){
+  return (text||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/\n- (.+)/g,'<br>• $1')
+    .replace(/\n/g,'<br>');
+}
+function addThinkingMsg(){
+  const b = document.getElementById('ai-body');
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'thinking-'+uid();
+  d.innerHTML = `<span class="thinking-dots">●</span><span class="thinking-dots">●</span><span class="thinking-dots">●</span>`;
+  b.appendChild(d); b.scrollTop = b.scrollHeight;
+  return d.id;
+}
+function removeThinkingMsg(id){ const el = document.getElementById(id); if(el) el.remove(); }
+async function sendAI(){
+  const inp = document.getElementById('ai-in'); const q = inp.value.trim(); if(!q) return;
+  addMsg('me', q); inp.value='';
+  const thinkId = addThinkingMsg();
+  try{
+    const answer = await callAI(q);
+    removeThinkingMsg(thinkId);
+    if(answer) addMsg('ai', mdToHtml(answer), T('ai_source_live'));
+    else addMsg('ai', T('ai_error'));
+  }catch(e){
+    console.error('AI call failed', e);
+    removeThinkingMsg(thinkId);
+    addMsg('ai', T('ai_error'));
+  }
+}
+document.getElementById('ai-in')?.addEventListener('keydown', e=>{ if(e.key==='Enter') sendAI(); });
+
+/* ================= boot ================= */
+(async function boot(){
+  try{ initGoogleSignIn(); }catch(e){ console.error('Google Sign-In setup failed', e); }
+  try{ await loadState(); }
+  catch(e){ console.error('boot failed, using built-in defaults', e); }
+})();
+</script>
+</body>
+</html>

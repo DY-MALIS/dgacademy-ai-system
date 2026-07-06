@@ -1,0 +1,13 @@
+# Copy this file to .env and fill in real values before running the app.
+
+# Get this from your database provider (e.g. Supabase, Vercel Postgres, Neon — all have free tiers).
+# It looks like: postgresql://user:password@host:5432/dbname
+DATABASE_URL=
+
+# Any long random string — used to sign login sessions. Generate one with:
+#   openssl rand -base64 32
+JWT_SECRET=
+
+# Get this from https://aistudio.google.com/apikey (Google AI Studio — free tier available).
+# Keep this secret — never put it in frontend code or commit it to git.
+GEMINI_API_KEY=
